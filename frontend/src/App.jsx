@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import heroImg from "./assets/hero.png";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "./assets/vite.svg";
+import "./App.css";
+import "./lman.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
 
   return (
     <>
@@ -28,6 +29,20 @@ function App() {
         >
           Count is {count}
         </button>
+
+        <h1 class="xxl_title">STYLE TILE</h1>
+
+        <div class="returned_tag">
+          <p> Returned </p>
+        </div>
+
+        <div class="purchased_tag">
+          <p> Purchased </p>
+        </div>
+
+        <div class="warning_tag">
+          <p> 7 days left </p>
+        </div>
       </section>
 
       <div className="ticks"></div>
@@ -116,7 +131,7 @@ function App() {
       <div className="ticks"></div>
       <section id="spacer"></section>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

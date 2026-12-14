@@ -84,25 +84,40 @@
 /* MISC */
 
 .returned_tag {
-  border-radius: 20%;
+  margin-left: 20px;
+  width: 285px;
+  border-radius: 500px;
   background-color: #303e22;
+  padding: 15px;
   p {
     color: #b7f45a;
+    place-self: start;
+    font-weight: 550;
   }
 }
 
 .purchased_tag {
-  border-radius: 20%;
+  margin-left: 20px;
+  width: 285px;
+  border-radius: 500px;
   background-color: #233749;
+  padding: 15px;
   p {
     color: #93c5fd;
+    place-self: start;
+    font-weight: 550;
   }
 }
 
 .warning_tag {
-  border-radius: 20%;
+  margin-left: 20px;
+  width: 285px;
+  border-radius: 500px;
   background-color: #242d3c;
+  padding: 15px;
   p {
     color: #f3cf80;
+    place-self: start;
+    font-weight: 550;
   }
 }
