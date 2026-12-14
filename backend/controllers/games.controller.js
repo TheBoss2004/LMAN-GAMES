@@ -1,7 +1,17 @@
 // Controllere for spil; bruger games, game_genres, game_developers, game_publishers, game_images.
 import * as gameRepository from "../repositories/gameRepository.js";
 
-// getAllGames - hent spil
+
+export async function getAllGames(req, res) {
+  try {
+    const games = await gameRepository.getAllGames();
+    res.status(200).json(games);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
+
 // getGameById - hent spil med relaterede data
 // createGame - opret spil
 // updateGame - ret spil
