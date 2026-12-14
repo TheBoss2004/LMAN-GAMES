@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+* {
+  font-family: "Inter", sans-serif;
+}
+
+/* FONT SIZES */
+
+.xxl_title {
+  font-size: 48px;
+  font-weight: bold;
+}
+
+.xl_title {
+  font-size: 40px;
+  font-weight: bold;
+}
+
+.l_title {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.m_title {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.s_title {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.xs_title {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.xxs_title {
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.l_font {
+  font-size: 16px;
+  font-weight: normal;
+}
+
+.m_font {
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.s_font {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* MARGINS */
+
+.xxl_margin {
+  margin: 64px;
+}
+
+.xl_margin {
+  margin: 48px;
+}
+
+.l_margin {
+  margin: 32px;
+}
+
+.m_margin {
+  margin: 24px;
+}
+
+.s_margin {
+  margin: 16px;
+}
+
+.xs_margin {
+  margin: 8px;
+}
+
+/* MISC */
+
+.returned_tag {
+  margin-left: 20px;
+  width: 285px;
+  border-radius: 500px;
+  background-color: #303e22;
+  padding: 15px;
+  p {
+    color: #b7f45a;
+    place-self: start;
+    font-weight: 550;
+  }
+}
+
+.purchased_tag {
+  margin-left: 20px;
+  width: 285px;
+  border-radius: 500px;
+  background-color: #233749;
+  padding: 15px;
+  p {
+    color: #93c5fd;
+    place-self: start;
+    font-weight: 550;
+  }
+}
+
+.warning_tag {
+  margin-left: 20px;
+  width: 285px;
+  border-radius: 500px;
+  background-color: #242d3c;
+  padding: 15px;
+  p {
+    color: #f3cf80;
+    place-self: start;
+    font-weight: 550;
+  }
+}
