@@ -1,5 +1,5 @@
 // Controllere for spil; bruger games, game_genres, game_developers, game_publishers, game_images.
-import * as gameRepository from "../repositories/game.repository.js";
+import * as gameRepository from "../repositories/gameRepository.js";
 
 // getAllGames - hent spil
 // getGameById - hent spil med relaterede data
