@@ -4,6 +4,8 @@ import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import "./App.css";
 import "./lman.css";
+import ReturnTag from "../lun-components/returned_tag.jsx";
+import PurchasedTag from "../lun-components/purchased_tag.jsx";
 import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 
@@ -34,13 +36,17 @@ function App() {
 
         <h1 class="xxl_title">STYLE TILE</h1>
 
-        <div class="returned_tag">
-          <p> Returned </p>
-        </div>
+        <ReturnTag />
+        <PurchasedTag />
+        <WarningTag />
 
-        <div class="purchased_tag">
+        {/* <div class="returned_tag">
+          <p> Returned </p>
+        </div> */}
+
+        {/* <div class="purchased_tag">
           <p> Purchased </p>
-        </div>
+        </div> */}
 
         <div class="warning_tag">
           <p> 7 days left </p>
