@@ -6,6 +6,8 @@ import "./App.css";
 import "./lman.css";
 import ReturnTag from "../lun-components/returned_tag.jsx";
 import PurchasedTag from "../lun-components/purchased_tag.jsx";
+import GameCard from "./components/GameCard/GameCard.jsx";
+import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -49,6 +51,19 @@ function App() {
         <div class="warning_tag">
           <p> 7 days left </p>
         </div>
+      </section>
+      <section id="game-card" >
+        <GameCard game={{ id: 1, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 59, stock: 10, colors: ["#ff6b6b", "#4ecdc9"] }} />
+        <GameCard game={{ id: 2, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 39, stock: 20, colors: ["#ff6b6b", "#4ecdc9"] }} />
+        <GameCard game={{ id: 3, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 49, stock: 15, colors: ["#ff6b6b", "#4ecdc9"] }} />
+
+      </section>
+
+      <section id="hero-carousel">
+        <HeroCarousel games={[
+          { id: 1, title: "Game Title 1", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 59, stock: 10, colors: ["#ff6b6b", "#4ecdc9"] },
+          { id: 2, title: "Game Title 2", ageRating: "18+", genre: "Adventure", platforms: "PC, PlayStation, Xbox", rentPrice: 69, stock: 5, colors: ["#4ecdc9", "#ff6b6b"] }
+        ]} />
       </section>
 
       <div className="ticks"></div>

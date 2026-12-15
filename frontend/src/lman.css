@@ -121,3 +121,11 @@
     font-weight: 550;
   }
 }
+
+#game-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+}
