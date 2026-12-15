@@ -1,4 +1,4 @@
-import "../src/lman.css";
+import "../../lman.css";
 
 function WarningTag() {
   return (

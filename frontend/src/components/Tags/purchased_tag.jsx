@@ -1,4 +1,4 @@
-import "../src/lman.css";
+import "../../lman.css";
 
 function PurchasedTag() {
   return (
@@ -10,4 +10,4 @@ function PurchasedTag() {
   );
 }
 
-export default ReturnTag;
+export default PurchasedTag;
