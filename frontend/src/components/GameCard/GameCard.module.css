@@ -1,0 +1,98 @@
+
+.card {
+  width: 100%;
+  max-width: 392px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #1b2535;
+  border: 1px solid #344155;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.card:hover {
+  border-color: #a3ef45;
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+.body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  font-size: 23px;
+  font-weight: 700;
+  color: #f1f3f8;
+  margin: 0;
+  text-align: left;
+}
+
+.pegi {
+  font-size: 14px;
+  color: #aeb9ca;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 18px;
+  color: #aeb9ca;
+  margin: 0;
+  text-align: left;
+}
+
+.footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.price {
+  color: #a3ef45;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.price span {
+  color: #aeb9ca;
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.button {
+  min-height: 54px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #a3ef45;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
