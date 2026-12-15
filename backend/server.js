@@ -16,7 +16,6 @@ import { rentalsRouter } from "./routes/rentals.router.js";
 import { finesRouter } from "./routes/fines.router.js";
 import { gameRequestsRouter } from "./routes/gameRequests.router.js";
 import { notificationsRouter } from "./routes/notifications.router.js";
-import { gameRouter } from "./routes/games.router.js";
 
 const app = express();
 const port = 3000;
@@ -28,7 +27,7 @@ app.use("/platforms", platformsRouter);
 app.use("/developers", developersRouter);
 app.use("/publishers", publishersRouter);
 app.use("/age-ratings", ageRatingsRouter);
-app.use("/games", gameRouter);
+app.use("/games", gamesRouter);
 app.use("/products", productsRouter);
 app.use("/customers", customersRouter);
 app.use("/inventory", inventoryRouter);

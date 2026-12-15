@@ -1,6 +1,7 @@
 import express from "express";
-import * as gameController from "../controllers/games.controller.js";
+import * as gamesController from "../controllers/games.controller.js";
 
-export const gameRouter = express.Router();
+export const gamesRouter = express.Router();
 
-gameRouter.get("/", gameController.getAllGames);
+gamesRouter.get("/", gamesController.getAllGames);
+gamesRouter.get("/:id", gamesController.getGameById);

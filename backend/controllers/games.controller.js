@@ -1,18 +1,30 @@
 // Controllere for spil; bruger games, game_genres, game_developers, game_publishers, game_images.
-import * as gameRepository from "../repositories/gameRepository.js";
-
+import * as gamesRepository from "../repositories/gamesRepository.js";
 
 export async function getAllGames(req, res) {
   try {
-    const games = await gameRepository.getAllGames();
+    const games = await gamesRepository.getAllGames();
     res.status(200).json(games);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 }
 
+export async function getGameById(req, res) {
+  try {
+    const id = req.params.id;
+    const game = await gamesRepository.getGameById(id);
 
-// getGameById - hent spil med relaterede data
+    if (!game) {
+      return res.status(404).json({ message: "Game not found" });
+    }
+
+    res.status(200).json(game);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
 // createGame - opret spil
 // updateGame - ret spil
 // deleteGame - slet spil (ingen ON DELETE CASCADE)
