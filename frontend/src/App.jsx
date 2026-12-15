@@ -4,6 +4,11 @@ import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import "./App.css";
 import "./lman.css";
+import ReturnTag from "./components/Tags/returned_tag.jsx";
+import PurchasedTag from "./components/Tags/purchased_tag.jsx";
+import WarningTag from "./components/Tags/warning_tag.jsx";
+import GameCard from "./components/GameCard/GameCard.jsx";
+import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -18,7 +23,7 @@ function App() {
         </div>
         <div>
           <h1>Get started</h1>
-          <p>
+          <p className="text-purple-500">
             Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
           </p>
         </div>
@@ -32,17 +37,74 @@ function App() {
 
         <h1 class="xxl_title">STYLE TILE</h1>
 
-        <div class="returned_tag">
-          <p> Returned </p>
-        </div>
+        <ReturnTag />
+        <PurchasedTag />
+        <WarningTag />
+      </section>
+      <section id="game-card">
+        <GameCard
+          game={{
+            id: 1,
+            title: "Game Title",
+            ageRating: "18+",
+            genre: "Action",
+            platforms: "PC, PlayStation, Xbox",
+            rentPrice: 59,
+            stock: 10,
+            colors: ["#ff6b6b", "#4ecdc9"],
+          }}
+        />
+        <GameCard
+          game={{
+            id: 2,
+            title: "Game Title",
+            ageRating: "18+",
+            genre: "Action",
+            platforms: "PC, PlayStation, Xbox",
+            rentPrice: 39,
+            stock: 20,
+            colors: ["#ff6b6b", "#4ecdc9"],
+          }}
+        />
+        <GameCard
+          game={{
+            id: 3,
+            title: "Game Title",
+            ageRating: "18+",
+            genre: "Action",
+            platforms: "PC, PlayStation, Xbox",
+            rentPrice: 49,
+            stock: 15,
+            colors: ["#ff6b6b", "#4ecdc9"],
+          }}
+        />
+      </section>
 
-        <div class="purchased_tag">
-          <p> Purchased </p>
-        </div>
-
-        <div class="warning_tag">
-          <p> 7 days left </p>
-        </div>
+      <section id="hero-carousel">
+        <HeroCarousel
+          games={[
+            {
+              id: 1,
+              title: "Game Title 1",
+              ageRating: "18+",
+              genre: "Action",
+              platforms: "PC, PlayStation, Xbox",
+              rentPrice: 59,
+              stock: 10,
+              colors: ["#ff6b6b", "#4ecdc9"],
+            },
+            {
+              id: 2,
+              title: "Game Title 2",
+              ageRating: "18+",
+              genre: "Adventure",
+              platforms: "PC, PlayStation, Xbox",
+              rentPrice: 69,
+              stock: 5,
+              colors: ["#4ecdc9", "#ff6b6b"],
+            },
+          ]}
+        />
       </section>
 
       <div className="ticks"></div>
