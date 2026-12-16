@@ -1,6 +1,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
 @import "tailwindcss";
 
+@theme {
+  --color-brand-primary: #b7f45a;
+  --color-bg-primary: #10141d;
+  --color-nav-bg: #141a25;
+  --color-card-bg: #1b2230;
+  --color-controls-bg: #242d3c;
+  --color-borders-primary: #303a4b;
+  --color-text-primary: #f5f7fb;
+  --color-text-secondary: #a9b5c7;
+  --color-returned-tag-text: var(--color-brand-primary);
+  --color-returned-tag-bg: #303e22;
+  --color-purchased-tag-text: #93c5fd;
+  --color-purchased-tag-bg: #233749;
+  --color-warning-tag-text: #f3cf80;
+  --color-warning-tag-bg: #242d3c;
+}
+
 * {
   font-family: "Inter", sans-serif;
 }
