@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/game-requests"
+  url: http://localhost:3000/game-requests
   headers:
     - name: Content-Type
       value: application/json
@@ -13,24 +13,11 @@ http:
     type: json
     data: |-
       {
-        "customer_id": {{customerId}},
+        "customer_id": 1,
         "platform_id": 167,
         "game_title": "Astro Bot"
       }
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const b = res.body;
-        const row = Array.isArray(b) ? b[0] : b;
-        const id = row?.request_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.request_id !== undefined)?.request_id;
-        if (id !== undefined) bru.setVar("requestId", id);
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true

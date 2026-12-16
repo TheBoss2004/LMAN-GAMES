@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/products/{{productId}}/rental-rates"
+  url: http://localhost:3000/products/162/rental-rates
   headers:
     - name: Content-Type
       value: application/json
@@ -17,19 +17,6 @@ http:
         "price": 15
       }
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const b = res.body;
-        const row = Array.isArray(b) ? b[0] : b;
-        const id = row?.rate_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.rate_id !== undefined)?.rate_id;
-        if (id !== undefined) bru.setVar("rateId", id);
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true

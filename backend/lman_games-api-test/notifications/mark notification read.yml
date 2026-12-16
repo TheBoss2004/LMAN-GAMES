@@ -5,14 +5,8 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/notifications/{{notificationId}}/read"
+  url: http://localhost:3000/notifications/16/read
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

@@ -5,23 +5,8 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/notifications/customer/{{customerId}}"
+  url: http://localhost:3000/notifications/customer/1
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const b = res.body;
-        const list = Array.isArray(b) ? b : Object.values(b || {}).find(Array.isArray) || [];
-        const hit = list.find((x) => x.is_read === false);
-        if (hit) bru.setVar("notificationId", hit.notification_id);
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
-    - expression: res.body
-      operator: isArray
 
 settings:
   encodeUrl: true

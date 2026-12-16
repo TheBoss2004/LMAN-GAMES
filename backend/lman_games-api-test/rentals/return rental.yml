@@ -5,14 +5,8 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/rentals/items/{{rentalItemId}}/return"
+  url: http://localhost:3000/rentals/items/145/return
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

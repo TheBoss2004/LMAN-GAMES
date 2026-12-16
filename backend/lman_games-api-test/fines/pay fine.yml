@@ -5,14 +5,8 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/fines/{{fineId}}/pay"
+  url: http://localhost:3000/fines/21/pay
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

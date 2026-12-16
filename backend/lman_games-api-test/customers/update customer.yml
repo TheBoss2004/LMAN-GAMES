@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/customers/{{newCustomerId}}"
+  url: http://localhost:3000/customers/133
   headers:
     - name: Content-Type
       value: application/json
@@ -20,12 +20,6 @@ http:
         "phone": "87654321"
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

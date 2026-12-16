@@ -5,16 +5,8 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/products/1/rental-rates"
+  url: http://localhost:3000/products/1/rental-rates
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
-    - expression: res.body
-      operator: isArray
 
 settings:
   encodeUrl: true

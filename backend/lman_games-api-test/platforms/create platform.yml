@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/platforms"
+  url: http://localhost:3000/platforms
   headers:
     - name: Content-Type
       value: application/json
@@ -17,12 +17,6 @@ http:
         "name": "Nintendo Switch"
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true

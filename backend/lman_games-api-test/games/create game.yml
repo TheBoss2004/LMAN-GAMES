@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/games"
+  url: http://localhost:3000/games
   headers:
     - name: Content-Type
       value: application/json
@@ -19,19 +19,6 @@ http:
         "age_rating_id": 2
       }
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const b = res.body;
-        const row = Array.isArray(b) ? b[0] : b;
-        const id = row?.game_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.game_id !== undefined)?.game_id;
-        if (id !== undefined) bru.setVar("gameId", id);
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true

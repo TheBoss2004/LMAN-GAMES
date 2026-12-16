@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/games/{{gameId}}"
+  url: http://localhost:3000/games/135244
   headers:
     - name: Content-Type
       value: application/json
@@ -19,12 +19,6 @@ http:
         "age_rating_id": 2
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

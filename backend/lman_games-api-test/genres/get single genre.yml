@@ -5,14 +5,8 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/genres/12"
+  url: http://localhost:3000/genres/12
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

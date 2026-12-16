@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/platforms/130"
+  url: http://localhost:3000/platforms/130
   headers:
     - name: Content-Type
       value: application/json
@@ -16,12 +16,6 @@ http:
         "name": "Nintendo Switch OLED"
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

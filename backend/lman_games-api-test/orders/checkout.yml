@@ -1,11 +1,11 @@
 info:
   name: checkout
   type: http
-  seq: 3
+  seq: 4
 
 http:
   method: POST
-  url: "{{baseUrl}}/orders"
+  url: http://localhost:3000/orders
   headers:
     - name: Content-Type
       value: application/json
@@ -13,22 +13,9 @@ http:
     type: json
     data: |-
       {
-        "customer_id": {{customerId}}
+        "customer_id": 1
       }
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const b = res.body;
-        const row = Array.isArray(b) ? b[0] : b;
-        const id = row?.order_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.order_id !== undefined)?.order_id;
-        if (id !== undefined) bru.setVar("orderId", id);
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true

@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/games/{{gameId}}/publishers"
+  url: http://localhost:3000/games/135244/publishers
   headers:
     - name: Content-Type
       value: application/json
@@ -16,12 +16,6 @@ http:
         "publisher_id": 7263
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true

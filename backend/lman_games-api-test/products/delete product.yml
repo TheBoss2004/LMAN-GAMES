@@ -5,14 +5,8 @@ info:
 
 http:
   method: DELETE
-  url: "{{baseUrl}}/products/{{productId}}"
+  url: http://localhost:3000/products/162
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

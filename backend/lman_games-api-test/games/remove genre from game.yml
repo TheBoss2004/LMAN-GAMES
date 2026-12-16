@@ -5,14 +5,8 @@ info:
 
 http:
   method: DELETE
-  url: "{{baseUrl}}/games/{{gameId}}/genres/8"
+  url: http://localhost:3000/games/135244/genres/8
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

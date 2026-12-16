@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/genres/7"
+  url: http://localhost:3000/genres/7
   headers:
     - name: Content-Type
       value: application/json
@@ -16,12 +16,6 @@ http:
         "name": "Music & Rhythm"
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

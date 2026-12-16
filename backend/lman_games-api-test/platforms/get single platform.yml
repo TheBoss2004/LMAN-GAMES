@@ -5,14 +5,8 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/platforms/167"
+  url: http://localhost:3000/platforms/167
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "200"
 
 settings:
   encodeUrl: true

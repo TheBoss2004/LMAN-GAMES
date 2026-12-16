@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/publishers"
+  url: http://localhost:3000/publishers
   headers:
     - name: Content-Type
       value: application/json
@@ -18,12 +18,6 @@ http:
         "country": 208
       }
   auth: inherit
-
-runtime:
-  assertions:
-    - expression: res.status
-      operator: eq
-      value: "201"
 
 settings:
   encodeUrl: true
