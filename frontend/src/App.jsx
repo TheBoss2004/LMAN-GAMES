@@ -40,71 +40,31 @@ function App() {
         <ReturnTag />
         <PurchasedTag />
         <WarningTag />
+
+        {/* <div class="returned_tag">
+          <p> Returned </p>
+        </div> */}
+
+        {/* <div class="purchased_tag">
+          <p> Purchased </p>
+        </div> */}
+
+        <div class="warning_tag">
+          <p> 7 days left </p>
+        </div>
       </section>
-      <section id="game-card">
-        <GameCard
-          game={{
-            id: 1,
-            title: "Game Title",
-            ageRating: "18+",
-            genre: "Action",
-            platforms: "PC, PlayStation, Xbox",
-            rentPrice: 59,
-            stock: 10,
-            colors: ["#ff6b6b", "#4ecdc9"],
-          }}
-        />
-        <GameCard
-          game={{
-            id: 2,
-            title: "Game Title",
-            ageRating: "18+",
-            genre: "Action",
-            platforms: "PC, PlayStation, Xbox",
-            rentPrice: 39,
-            stock: 20,
-            colors: ["#ff6b6b", "#4ecdc9"],
-          }}
-        />
-        <GameCard
-          game={{
-            id: 3,
-            title: "Game Title",
-            ageRating: "18+",
-            genre: "Action",
-            platforms: "PC, PlayStation, Xbox",
-            rentPrice: 49,
-            stock: 15,
-            colors: ["#ff6b6b", "#4ecdc9"],
-          }}
-        />
+      <section id="game-card" >
+        <GameCard game={{ id: 1, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 59, stock: 10, colors: ["#ff6b6b", "#4ecdc9"] }} />
+        <GameCard game={{ id: 2, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 39, stock: 20, colors: ["#ff6b6b", "#4ecdc9"] }} />
+        <GameCard game={{ id: 3, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 49, stock: 15, colors: ["#ff6b6b", "#4ecdc9"] }} />
+
       </section>
 
       <section id="hero-carousel">
-        <HeroCarousel
-          games={[
-            {
-              id: 1,
-              title: "Game Title 1",
-              ageRating: "18+",
-              genre: "Action",
-              platforms: "PC, PlayStation, Xbox",
-              rentPrice: 59,
-              stock: 10,
-              colors: ["#ff6b6b", "#4ecdc9"],
-            },
-            {
-              id: 2,
-              title: "Game Title 2",
-              ageRating: "18+",
-              genre: "Adventure",
-              platforms: "PC, PlayStation, Xbox",
-              rentPrice: 69,
-              stock: 5,
-              colors: ["#4ecdc9", "#ff6b6b"],
-            },
-          ]}
-        />
+        <HeroCarousel games={[
+          { id: 1, title: "Game Title 1", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 59, stock: 10, colors: ["#ff6b6b", "#4ecdc9"] },
+          { id: 2, title: "Game Title 2", ageRating: "18+", genre: "Adventure", platforms: "PC, PlayStation, Xbox", rentPrice: 69, stock: 5, colors: ["#4ecdc9", "#ff6b6b"] }
+        ]} />
       </section>
 
       <div className="ticks"></div>
