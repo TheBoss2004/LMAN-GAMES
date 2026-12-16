@@ -9,6 +9,7 @@ import PurchasedTag from "./components/Tags/purchased_tag.jsx";
 import WarningTag from "./components/Tags/warning_tag.jsx";
 import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
+import Footer from "./components/Footer/Footer.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -66,6 +67,10 @@ function App() {
           { id: 2, title: "Game Title 2", ageRating: "18+", genre: "Adventure", platforms: "PC, PlayStation, Xbox", rentPrice: 69, stock: 5, colors: ["#4ecdc9", "#ff6b6b"] }
         ]} />
       </section>
+
+        <section id="footer">
+          <Footer />
+        </section>
 
       <div className="ticks"></div>
 

@@ -12,7 +12,7 @@ export default function Footer() {
       </span>
 
       <span className="ml-auto text-sm">
-        Prototype · EK Exam Projekt
+        Prototype EK Exam Projekt
       </span>
 
     </footer>

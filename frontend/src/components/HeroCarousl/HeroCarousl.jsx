@@ -7,7 +7,7 @@ export default function HeroCarousel({ games }) {
 
   useEffect(() => {
     if (games.length === 0) return;
-    const timer = setTimeout(() => setIndex((i) => (i + 1) % games.length), 6000);
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % games.length), 9000);
     return () => clearTimeout(timer);
   }, [index, games.length]);
 
