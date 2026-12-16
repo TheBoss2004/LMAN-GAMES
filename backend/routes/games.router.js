@@ -9,3 +9,6 @@ gamesRouter.get("/:id/images", gamesController.getGameImages);
 gamesRouter.get("/:id/developers", gamesController.getGameDevelopers);
 gamesRouter.get("/:id/publishers", gamesController.getGamePublishers);
 gamesRouter.get("/search/:search", gamesController.searchGames);
+gamesRouter.get("/platform/:platform", gamesController.filterGamesByPlatform);
+gamesRouter.get("/genre/:genre", gamesController.filterGamesByGenre);
+gamesRouter.get("/sort/name/:order", gamesController.sortGamesByName);

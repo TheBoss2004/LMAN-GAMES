@@ -68,6 +68,38 @@ export async function searchGames(req, res) {
     res.status(500).json({ error: error.message });
   }
 }
+
+export async function filterGamesByPlatform(req, res) {
+  try {
+    const platform = req.params.platform;
+    const games = await gamesRepository.filterGamesByPlatform(platform);
+
+    res.status(200).json(games);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+export async function filterGamesByGenre(req, res) {
+  try {
+    const genre = req.params.genre;
+    const games = await gamesRepository.filterGamesByGenre(genre);
+
+    res.status(200).json(games);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
+export async function sortGamesByName(req, res) {
+  try {
+    const order = req.params.order;
+    const games = await gamesRepository.sortGamesByName(order);
+
+    res.status(200).json(games);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
 // createGame - opret spil
 // updateGame - ret spil
 // deleteGame - slet spil (ingen ON DELETE CASCADE)

@@ -6,6 +6,10 @@ export const productsRouter = express.Router();
 
 productsRouter.get("/", productsController.getAllProducts);
 productsRouter.get("/game/:gameId", productsController.getProductsByGameId);
+productsRouter.get("/price/:minPrice/:maxPrice", productsController.filterProductsByPrice);
+productsRouter.get("/rental-price/:minPrice/:maxPrice", productsController.filterProductsByRentalPrice);
+productsRouter.get("/sort/price/:order", productsController.sortProductsByPrice);
+productsRouter.get("/sort/rental-price/:order", productsController.sortProductsByRentalPrice);
 
 // GET / -> getAllProducts
 // GET /:id -> getProductById

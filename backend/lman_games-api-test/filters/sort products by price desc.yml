@@ -1,0 +1,15 @@
+info:
+  name: sort products by price desc
+  type: http
+
+http:
+  method: GET
+  url: http://localhost:3000/products/sort/price/desc
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
