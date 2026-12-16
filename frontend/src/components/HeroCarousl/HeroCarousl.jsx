@@ -38,9 +38,9 @@ export default function HeroCarousel({ games }) {
       </div>
 
       <div className={styles.controls}>
-        <button onClick={prev} aria-label="Previous game">‹</button>
+        <button onClick={prev} aria-label="Previous game">Previous</button>
         <span>{counter}</span>
-        <button onClick={next} aria-label="Next game">›</button>
+        <button onClick={next} aria-label="Next game">Next</button>
       </div>
     </section>
   );
