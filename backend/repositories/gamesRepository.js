@@ -38,3 +38,46 @@ export async function getGameById(id) {
 
   return result.rows[0];
 }
+
+export async function getGameImages(gameId) {
+  const result = await db.query(`
+    SELECT *
+    FROM game_images
+    WHERE game_id = $1
+    ORDER BY display_order ASC
+  `, [gameId]);
+
+  return result.rows;
+}
+
+export async function getGameDevelopers(gameId) {
+  const result = await db.query(`
+    SELECT d.developer_id, d.name
+    FROM developers d
+    JOIN game_developers gd
+      ON d.developer_id = gd.developer_id
+    WHERE gd.game_id = $1
+  `, [gameId]);
+
+  return result.rows;
+}
+
+export async function getGamePublishers(gameId) {
+  const result = await db.query(`
+    SELECT p.publisher_id, p.name
+    FROM publishers p
+    JOIN game_publishers gp
+      ON p.publisher_id = gp.publisher_id
+    WHERE gp.game_id = $1
+  `, [gameId]);
+
+  return result.rows;
+}
+
+export async function searchGames(search) {
+  const games = await getAllGames();
+
+  return games.filter(game =>
+    game.title.toLowerCase().includes(search.toLowerCase())
+  );
+}

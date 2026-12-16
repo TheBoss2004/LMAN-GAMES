@@ -25,6 +25,49 @@ export async function getGameById(req, res) {
   }
 }
 
+export async function getGameImages(req, res) {
+  try {
+    const gameId = req.params.id;
+    const images = await gamesRepository.getGameImages(gameId);
+
+    res.status(200).json(images);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
+export async function getGameDevelopers(req, res) {
+  try {
+    const gameId = req.params.id;
+    const developers = await gamesRepository.getGameDevelopers(gameId);
+
+    res.status(200).json(developers);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
+export async function getGamePublishers(req, res) {
+  try {
+    const gameId = req.params.id;
+    const publishers = await gamesRepository.getGamePublishers(gameId);
+
+    res.status(200).json(publishers);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
+export async function searchGames(req, res) {
+  try {
+    const search = req.params.search;
+    const games = await gamesRepository.searchGames(search);
+
+    res.status(200).json(games);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
 // createGame - opret spil
 // updateGame - ret spil
 // deleteGame - slet spil (ingen ON DELETE CASCADE)
