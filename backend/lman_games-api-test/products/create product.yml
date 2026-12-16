@@ -1,0 +1,41 @@
+info:
+  name: create product
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/products"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "game_id": 72,
+        "platform_id": 49,
+        "sku": "LMAN-72-49",
+        "edition": "Standard",
+        "price": 149
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const b = res.body;
+        const row = Array.isArray(b) ? b[0] : b;
+        const id = row?.product_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.product_id !== undefined)?.product_id;
+        if (id !== undefined) bru.setVar("productId", id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

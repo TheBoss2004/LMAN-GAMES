@@ -1,0 +1,34 @@
+info:
+  name: update customer
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/customers/{{newCustomerId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Mads",
+        "last_name": "Mikkelsen",
+        "date_of_birth": "1990-04-12",
+        "email": "mads.m@example.com",
+        "phone": "87654321"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

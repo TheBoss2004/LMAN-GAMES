@@ -1,0 +1,40 @@
+info:
+  name: add image to game
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/games/{{gameId}}/images"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "image_path": "/images/silksong/cover.jpg",
+        "alt_text": "Hollow Knight: Silksong cover",
+        "display_order": 0,
+        "is_cover": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const b = res.body;
+        const row = Array.isArray(b) ? b[0] : b;
+        const id = row?.image_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.image_id !== undefined)?.image_id;
+        if (id !== undefined) bru.setVar("imageId", id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

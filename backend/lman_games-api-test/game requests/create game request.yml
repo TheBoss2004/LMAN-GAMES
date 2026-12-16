@@ -1,0 +1,39 @@
+info:
+  name: create game request
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/game-requests"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": {{customerId}},
+        "platform_id": 167,
+        "game_title": "Astro Bot"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const b = res.body;
+        const row = Array.isArray(b) ? b[0] : b;
+        const id = row?.request_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.request_id !== undefined)?.request_id;
+        if (id !== undefined) bru.setVar("requestId", id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

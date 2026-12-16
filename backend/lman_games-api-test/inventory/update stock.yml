@@ -1,0 +1,31 @@
+info:
+  name: update stock
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/inventory/14"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "quantity": 10,
+        "minimum_stock": 2
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

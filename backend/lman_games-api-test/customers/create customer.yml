@@ -1,0 +1,41 @@
+info:
+  name: create customer
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/customers"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Mads",
+        "last_name": "Mikkelsen",
+        "date_of_birth": "1990-04-12",
+        "email": "mads.mikkelsen@example.com",
+        "phone": "12345678"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const b = res.body;
+        const row = Array.isArray(b) ? b[0] : b;
+        const id = row?.customer_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.customer_id !== undefined)?.customer_id;
+        if (id !== undefined) bru.setVar("newCustomerId", id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

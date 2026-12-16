@@ -1,0 +1,31 @@
+info:
+  name: create platform
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/platforms"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "platform_id": 130,
+        "name": "Nintendo Switch"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

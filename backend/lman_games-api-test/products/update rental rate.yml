@@ -1,0 +1,30 @@
+info:
+  name: update rental rate
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/products/{{productId}}/rental-rates/{{rateId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "price": 12
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

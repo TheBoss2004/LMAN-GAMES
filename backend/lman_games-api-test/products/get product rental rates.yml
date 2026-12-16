@@ -1,0 +1,23 @@
+info:
+  name: get product rental rates
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products/1/rental-rates"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

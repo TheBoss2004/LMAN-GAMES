@@ -1,0 +1,33 @@
+info:
+  name: update game
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/games/{{gameId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Hollow Knight: Silksong",
+        "description": "Play as Hornet, princess-protector of Hallownest.",
+        "release_date": "2025-09-04",
+        "age_rating_id": 2
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,30 @@
+info:
+  name: add genre to game
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/games/{{gameId}}/genres"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "genre_id": 8
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

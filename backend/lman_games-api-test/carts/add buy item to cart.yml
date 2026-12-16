@@ -1,0 +1,39 @@
+info:
+  name: add buy item to cart
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/carts/{{customerId}}/items"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "product_id": 1,
+        "item_type": "Purchase",
+        "quantity": 1
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const b = res.body;
+        const row = Array.isArray(b) ? b[0] : b;
+        const id = row?.cart_item_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.cart_item_id !== undefined)?.cart_item_id;
+        if (id !== undefined) bru.setVar("buyCartItemId", id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
