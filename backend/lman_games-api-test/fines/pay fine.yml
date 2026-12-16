@@ -1,0 +1,21 @@
+info:
+  name: pay fine
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/fines/{{fineId}}/pay"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

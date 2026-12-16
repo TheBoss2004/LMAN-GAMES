@@ -1,0 +1,30 @@
+info:
+  name: extend rental
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/rentals/items/{{rentalItemId}}/extend"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "extension_days": 7
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

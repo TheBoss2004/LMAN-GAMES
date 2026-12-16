@@ -1,0 +1,35 @@
+info:
+  name: create copy
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/inventory/2/copies"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "serial_number": "{{copySerial}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // serial_number er UNIQUE, så vi laver et nyt hver gang
+        bru.setVar("copySerial", "LMAN-RENT-2-TEST-" + Date.now());
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

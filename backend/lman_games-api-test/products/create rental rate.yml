@@ -1,0 +1,38 @@
+info:
+  name: create rental rate
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/products/{{productId}}/rental-rates"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "duration_days": 7,
+        "price": 15
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const b = res.body;
+        const row = Array.isArray(b) ? b[0] : b;
+        const id = row?.rate_id ?? Object.values(row || {}).find((v) => v && typeof v === "object" && v.rate_id !== undefined)?.rate_id;
+        if (id !== undefined) bru.setVar("rateId", id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

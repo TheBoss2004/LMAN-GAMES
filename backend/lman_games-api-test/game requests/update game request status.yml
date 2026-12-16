@@ -1,0 +1,30 @@
+info:
+  name: update game request status
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/game-requests/{{requestId}}/status"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "status": "Approved"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
