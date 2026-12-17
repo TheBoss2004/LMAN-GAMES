@@ -14,6 +14,7 @@ import Footer from "./components/Footer/Footer.jsx";
 import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
 import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
 import BuyConfirmationOverlay from "./components/overlays/buy_confirmation.jsx";
+import GameUnavailableOverlay from "./components/overlays/game_unavailable.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -32,6 +33,7 @@ function App() {
         />
         <AlreadyRentedOverlay onClose={() => console.log("Overlay closed")} />
         <BuyConfirmationOverlay onClose={() => console.log("Overlay closed")} />
+        <GameUnavailableOverlay onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
