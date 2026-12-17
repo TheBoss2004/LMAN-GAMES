@@ -9,6 +9,7 @@ import PurchasedTag from "./components/Tags/purchased_tag.jsx";
 import WarningTag from "./components/Tags/warning_tag.jsx";
 import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
+import Navbar from "./components/navbar/navbar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 
 function App() {
@@ -16,6 +17,9 @@ function App() {
 
   return (
     <>
+      <section>
+        <Navbar />
+      </section>
       <section id="center">
         <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
@@ -36,7 +40,7 @@ function App() {
           Count is {count}
         </button>
 
-        <h1 class="xxl_title">STYLE TILE</h1>
+        <h1 className="xxl_title">STYLE TILE</h1>
 
         <ReturnTag />
         <PurchasedTag />
@@ -49,23 +53,75 @@ function App() {
         {/* <div class="purchased_tag">
           <p> Purchased </p>
         </div> */}
-
+        {/* 
         <div class="warning_tag">
           <p> 7 days left </p>
-        </div>
+        </div> */}
       </section>
-      <section id="game-card" >
-        <GameCard game={{ id: 1, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 59, stock: 10, colors: ["#ff6b6b", "#4ecdc9"] }} />
-        <GameCard game={{ id: 2, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 39, stock: 20, colors: ["#ff6b6b", "#4ecdc9"] }} />
-        <GameCard game={{ id: 3, title: "Game Title", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 49, stock: 15, colors: ["#ff6b6b", "#4ecdc9"] }} />
-
+      <section id="game-card">
+        <GameCard
+          game={{
+            id: 1,
+            title: "Game Title",
+            ageRating: "18+",
+            genre: "Action",
+            platforms: "PC, PlayStation, Xbox",
+            rentPrice: 59,
+            stock: 10,
+            colors: ["#ff6b6b", "#4ecdc9"],
+          }}
+        />
+        <GameCard
+          game={{
+            id: 2,
+            title: "Game Title",
+            ageRating: "18+",
+            genre: "Action",
+            platforms: "PC, PlayStation, Xbox",
+            rentPrice: 39,
+            stock: 20,
+            colors: ["#ff6b6b", "#4ecdc9"],
+          }}
+        />
+        <GameCard
+          game={{
+            id: 3,
+            title: "Game Title",
+            ageRating: "18+",
+            genre: "Action",
+            platforms: "PC, PlayStation, Xbox",
+            rentPrice: 49,
+            stock: 15,
+            colors: ["#ff6b6b", "#4ecdc9"],
+          }}
+        />
       </section>
 
       <section id="hero-carousel">
-        <HeroCarousel games={[
-          { id: 1, title: "Game Title 1", ageRating: "18+", genre: "Action", platforms: "PC, PlayStation, Xbox", rentPrice: 59, stock: 10, colors: ["#ff6b6b", "#4ecdc9"] },
-          { id: 2, title: "Game Title 2", ageRating: "18+", genre: "Adventure", platforms: "PC, PlayStation, Xbox", rentPrice: 69, stock: 5, colors: ["#4ecdc9", "#ff6b6b"] }
-        ]} />
+        <HeroCarousel
+          games={[
+            {
+              id: 1,
+              title: "Game Title 1",
+              ageRating: "18+",
+              genre: "Action",
+              platforms: "PC, PlayStation, Xbox",
+              rentPrice: 59,
+              stock: 10,
+              colors: ["#ff6b6b", "#4ecdc9"],
+            },
+            {
+              id: 2,
+              title: "Game Title 2",
+              ageRating: "18+",
+              genre: "Adventure",
+              platforms: "PC, PlayStation, Xbox",
+              rentPrice: 69,
+              stock: 5,
+              colors: ["#4ecdc9", "#ff6b6b"],
+            },
+          ]}
+        />
       </section>
 
         <section id="footer">
