@@ -17,14 +17,18 @@
   --color-purchased-tag-bg: #233749;
   --color-warning-tag-text: #f3cf80;
   --color-warning-tag-bg: #242d3c;
+  --color-overlay-bg: #1b2230;
 
   /* MARGIN, SPACE, GRID, PADDING, RADIUS */
   --margin-page: margin-inline: 48px;
-  --padding-card: padding: 16px;
-  --radius-card: border-radius: 12px;
-  --radius-controls: border-radius: 8px;
-  --width-controls: width: 48px;
-  --width-controls-compact: width: 40px;
+  --padding-card: 16px;
+  --radius-card: 12px;
+  --radius-controls: 8px;
+  --width-controls: 48px;
+  --width-controls-compact: 40px;
+
+  /* WIDTHS */
+  --width-overlay: 480px;
 }
 
 * {

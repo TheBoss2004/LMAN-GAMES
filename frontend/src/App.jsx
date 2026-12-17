@@ -11,6 +11,8 @@ import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 import Navbar from "./components/navbar/navbar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
+import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
+import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -20,8 +22,18 @@ function App() {
       <section>
         <Navbar />
       </section>
+
+      <section className="flex flex-col gap-10">
+        <h1 className="xxl_title">overlays</h1>
+
+        <AlreadyPurchasedOverlay
+          onClose={() => console.log("Overlay closed")}
+        />
+        <AlreadyRentedOverlay onClose={() => console.log("Overlay closed")} />
+      </section>
+
       <section id="center">
-        <div className="hero">
+        {/* <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
           <img src={reactLogo} className="framework" alt="React logo" />
           <img src={viteLogo} className="vite" alt="Vite logo" />
@@ -38,7 +50,7 @@ function App() {
           onClick={() => setCount((count) => count + 1)}
         >
           Count is {count}
-        </button>
+        </button> */}
 
         <h1 className="xxl_title">STYLE TILE</h1>
 
@@ -124,9 +136,9 @@ function App() {
         />
       </section>
 
-        <section id="footer">
-          <Footer />
-        </section>
+      <section id="footer">
+        <Footer />
+      </section>
 
       <div className="ticks"></div>
 
