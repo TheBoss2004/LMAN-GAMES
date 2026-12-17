@@ -1,0 +1,25 @@
+info:
+  name: update publisher
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:3000/publishers/100000
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Lman Publishing ApS",
+        "country": 208
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

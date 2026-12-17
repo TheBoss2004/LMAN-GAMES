@@ -1,0 +1,15 @@
+info:
+  name: mark notification read
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:3000/notifications/16/read
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

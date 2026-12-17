@@ -1,0 +1,28 @@
+info:
+  name: update customer
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:3000/customers/133
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Mads",
+        "last_name": "Mikkelsen",
+        "date_of_birth": "1990-04-12",
+        "email": "mads.m@example.com",
+        "phone": "87654321"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -9,3 +9,9 @@ export const genresRouter = express.Router();
 // POST / -> createGenre
 // PUT /:id -> updateGenre
 // DELETE /:id -> deleteGenre
+
+genresRouter.get("/", genresController.getAllGenres);
+genresRouter.get("/:id", genresController.getGenreById);
+genresRouter.post("/", genresController.createGenre);
+genresRouter.put("/:id", genresController.updateGenre);
+genresRouter.delete("/:id", genresController.deleteGenre);

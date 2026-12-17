@@ -1,0 +1,24 @@
+info:
+  name: extend rental
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:3000/rentals/items/145/extend
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "extension_days": 7
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

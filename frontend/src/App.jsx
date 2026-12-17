@@ -10,6 +10,7 @@ import WarningTag from "./components/Tags/warning_tag.jsx";
 import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 import Navbar from "./components/navbar/navbar.jsx";
+import Footer from "./components/Footer/Footer.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -122,6 +123,10 @@ function App() {
           ]}
         />
       </section>
+
+        <section id="footer">
+          <Footer />
+        </section>
 
       <div className="ticks"></div>
 

@@ -1,0 +1,15 @@
+info:
+  name: pay fine
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://localhost:3000/fines/21/pay
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

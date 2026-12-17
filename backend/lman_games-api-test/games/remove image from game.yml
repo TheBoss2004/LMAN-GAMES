@@ -1,0 +1,15 @@
+info:
+  name: remove image from game
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: http://localhost:3000/games/135244/images/401
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

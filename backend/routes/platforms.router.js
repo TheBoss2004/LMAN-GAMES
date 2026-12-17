@@ -9,3 +9,9 @@ export const platformsRouter = express.Router();
 // POST / -> createPlatform
 // PUT /:id -> updatePlatform
 // DELETE /:id -> deletePlatform
+
+platformsRouter.get("/", platformsController.getAllPlatforms);
+platformsRouter.get("/:id", platformsController.getPlatformById);
+platformsRouter.post("/", platformsController.createPlatform);
+platformsRouter.put("/:id", platformsController.updatePlatform);
+platformsRouter.delete("/:id", platformsController.deletePlatform);

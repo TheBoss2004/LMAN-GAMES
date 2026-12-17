@@ -1,0 +1,24 @@
+info:
+  name: add publisher to game
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: http://localhost:3000/games/135244/publishers
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "publisher_id": 7263
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

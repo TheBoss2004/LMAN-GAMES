@@ -1,0 +1,27 @@
+info:
+  name: add image to game
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: http://localhost:3000/games/135244/images
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "image_path": "/images/135244/cover.jpg",
+        "alt_text": "Hollow Knight: Silksong cover",
+        "display_order": 0,
+        "is_cover": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

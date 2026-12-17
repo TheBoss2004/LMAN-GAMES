@@ -1,0 +1,26 @@
+info:
+  name: create publisher
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:3000/publishers
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "publisher_id": 100000,
+        "name": "Lman Publishing",
+        "country": 208
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

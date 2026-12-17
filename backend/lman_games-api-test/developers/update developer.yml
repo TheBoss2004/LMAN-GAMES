@@ -1,0 +1,25 @@
+info:
+  name: update developer
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:3000/developers/100000
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Lman Test Studio ApS",
+        "country": 208
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
