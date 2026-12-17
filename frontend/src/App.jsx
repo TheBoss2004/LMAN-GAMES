@@ -13,6 +13,7 @@ import Navbar from "./components/navbar/navbar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
 import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
+import BuyConfirmationOverlay from "./components/overlays/buy_confirmation.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -30,6 +31,7 @@ function App() {
           onClose={() => console.log("Overlay closed")}
         />
         <AlreadyRentedOverlay onClose={() => console.log("Overlay closed")} />
+        <BuyConfirmationOverlay onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
