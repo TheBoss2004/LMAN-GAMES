@@ -2,6 +2,7 @@
 @import "tailwindcss";
 
 @theme {
+  /* COLORS */
   --color-brand-primary: #b7f45a;
   --color-bg-primary: #10141d;
   --color-nav-bg: #141a25;
@@ -16,6 +17,14 @@
   --color-purchased-tag-bg: #233749;
   --color-warning-tag-text: #f3cf80;
   --color-warning-tag-bg: #242d3c;
+
+  /* MARGIN, SPACE, GRID, PADDING, RADIUS */
+  --margin-page: margin-inline: 48px;
+  --padding-card: padding: 16px;
+  --radius-card: border-radius: 12px;
+  --radius-controls: border-radius: 8px;
+  --width-controls: width: 48px;
+  --width-controls-compact: width: 40px;
 }
 
 * {
