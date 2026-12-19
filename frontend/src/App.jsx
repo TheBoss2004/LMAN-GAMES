@@ -22,6 +22,8 @@ import ReturnGameOverlay from "./components/overlays/return_game.jsx";
 import NotificationsOverlay from "./components/overlays/notifications.jsx";
 import PayFinesOverlay from "./components/overlays/pay_fines.jsx";
 import RentalLimitOverlay from "./components/overlays/rental_limit.jsx";
+import RentConfirmationOverlay from "./components/overlays/rent_confirmation.jsx";
+import UnpaidFinesOverlay from "./components/overlays/unpaid_fines.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -52,6 +54,8 @@ function App() {
         <NotificationsOverlay onClose={() => console.log("Overlay closed")} />
         <PayFinesOverlay onClose={() => console.log("Overlay closed")} />
         <RentalLimitOverlay onClose={() => console.log("Overlay closed")} />
+        <RentConfirmationOverlay onClose={() => console.log("Overlay closed")} />
+        <UnpaidFinesOverlay onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">

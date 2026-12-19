@@ -8,10 +8,10 @@ export default function noNotificationsOverlay({ onClose }) {
         <p className="s_title text-white ">X</p>
       </div>
       <div className="flex flex-col gap-2 text-taupe-300">
-        <p className="s_title place-self-start">
+        <p className="s_title place-self-center">
 You have no new notifications.
         </p>
-        <p className="xs_title place-self-start">
+        <p className="xs_title place-self-center">
           Updates about your game requests appear here.{" "}
         </p>
       </div>
