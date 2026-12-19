@@ -19,6 +19,9 @@ import InsufficientStockOverlay from "./components/overlays/insufficient_stock.j
 import NoNotificationsOverlay from "./components/overlays/no_notifications.jsx";
 import RequestSubmittedOverlay from "./components/overlays/request_submitted.jsx";
 import ReturnGameOverlay from "./components/overlays/return_game.jsx";
+import NotificationsOverlay from "./components/overlays/notifications.jsx";
+import PayFinesOverlay from "./components/overlays/pay_fines.jsx";
+import RentalLimitOverlay from "./components/overlays/rental_limit.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -41,17 +44,14 @@ function App() {
         <InsufficientStockOverlay
           onClose={() => console.log("Overlay closed")}
         />
-        <NoNotificationsOverlay
-          onClose={() => console.log("Overlay closed")}
-        />
+        <NoNotificationsOverlay onClose={() => console.log("Overlay closed")} />
         <RequestSubmittedOverlay
           onClose={() => console.log("Overlay closed")}
         />
-        <ReturnGameOverlay
-          onClose={() => console.log("Overlay closed")}
-        />
-
-
+        <ReturnGameOverlay onClose={() => console.log("Overlay closed")} />
+        <NotificationsOverlay onClose={() => console.log("Overlay closed")} />
+        <PayFinesOverlay onClose={() => console.log("Overlay closed")} />
+        <RentalLimitOverlay onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
