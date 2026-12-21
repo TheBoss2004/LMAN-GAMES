@@ -24,6 +24,12 @@ import PayFinesOverlay from "./components/overlays/pay_fines.jsx";
 import RentalLimitOverlay from "./components/overlays/rental_limit.jsx";
 import RentConfirmationOverlay from "./components/overlays/rent_confirmation.jsx";
 import UnpaidFinesOverlay from "./components/overlays/unpaid_fines.jsx";
+import ManageCatalogue from "./components/adminDashboard/manageCatalogue.jsx";
+import CustomersManage from "./components/adminDashboard/customersManage.jsx";
+import RentalsManage from "./components/adminDashboard/rentalsManage.jsx";
+import ReviewRequests from "./components/adminDashboard/reviewRequests.jsx";
+import CatalogueTitles from "./components/adminDashboard/catalogueTitles.jsx";
+import ZeroOne_CatalogueTitles from "./components/adminDashboard/ZeroOne_catalogue.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -56,6 +62,16 @@ function App() {
         <RentalLimitOverlay onClose={() => console.log("Overlay closed")} />
         <RentConfirmationOverlay onClose={() => console.log("Overlay closed")} />
         <UnpaidFinesOverlay onClose={() => console.log("Overlay closed")} />
+      </section>
+
+      <section className="flex flex-col gap-10">
+        <h1 className="xxl_title">admin dashboard</h1>
+        <ManageCatalogue onClose={() => console.log("Overlay closed")} />
+        <CustomersManage onClose={() => console.log("Overlay closed")} />
+        <RentalsManage onClose={() => console.log("Overlay closed")} />
+        <ReviewRequests onClose={() => console.log("Overlay closed")} />
+        <CatalogueTitles onClose={() => console.log("Overlay closed")} />
+        <ZeroOne_CatalogueTitles onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
