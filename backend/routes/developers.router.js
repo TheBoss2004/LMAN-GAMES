@@ -1,11 +1,11 @@
-// Ruter for udviklere (tabellen developers).
+// Ruter for udviklere.
 import express from "express";
 import * as developersController from "../controllers/developers.controller.js";
 
 export const developersRouter = express.Router();
 
-// GET / -> getAllDevelopers
-// GET /:id -> getDeveloperById
-// POST / -> createDeveloper
-// PUT /:id -> updateDeveloper
-// DELETE /:id -> deleteDeveloper
+developersRouter.get("/", developersController.getAllDevelopers);
+developersRouter.get("/:id", developersController.getDeveloperById);
+developersRouter.post("/", developersController.createDeveloper);
+developersRouter.put("/:id", developersController.updateDeveloper);
+developersRouter.delete("/:id", developersController.deleteDeveloper);
