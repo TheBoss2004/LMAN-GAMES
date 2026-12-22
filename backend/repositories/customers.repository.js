@@ -4,7 +4,8 @@ import db from "../db.js";
 // getAllCustomers - hent alle rækker fra customers
 export async function getAllCustomers() {
     const result = await db.query(`
-        SELECT *
+        SELECT customer_id, first_name, last_name,
+          CAST(date_of_birth AS text) AS date_of_birth, email, phone
         FROM customers
     `);
     return result.rows;
@@ -13,7 +14,8 @@ export async function getAllCustomers() {
 // getCustomerById - find række i customers
 export async function getCustomerById(customerId) {
     const result = await db.query(`
-        SELECT *
+        SELECT customer_id, first_name, last_name,
+          CAST(date_of_birth AS text) AS date_of_birth, email, phone
         FROM customers
         WHERE customer_id = $1
     `, [customerId]);
@@ -25,7 +27,8 @@ export async function createCustomer(firstName, lastName, dateOfBirth, email, ph
   const result = await db.query(`
     INSERT INTO customers (first_name, last_name, date_of_birth, email, phone)
     VALUES ($1, $2, $3, $4, $5)
-    RETURNING *
+    RETURNING customer_id, first_name, last_name,
+      CAST(date_of_birth AS text) AS date_of_birth, email, phone
   `, [firstName, lastName, dateOfBirth, email, phone]);
 
   return result.rows[0];
@@ -41,7 +44,8 @@ export async function updateCustomer(customerId, firstName, lastName, dateOfBirt
         email = $4,
         phone = $5
     WHERE customer_id = $6
-    RETURNING *
+    RETURNING customer_id, first_name, last_name,
+      CAST(date_of_birth AS text) AS date_of_birth, email, phone
   `, [firstName, lastName, dateOfBirth, email, phone, customerId]);
 
   return result.rows[0];
@@ -55,8 +59,3 @@ export async function deleteCustomer(customerId) {
     `, [customerId]);
     return result.rowCount;
 }
-// getAllCustomers - hent alle rækker fra customers
-// getCustomerById - find række i customers
-// createCustomer - opret række i customers
-// updateCustomer - ret række i customers
-// deleteCustomer - slet række fra customers; ingen ON DELETE CASCADE
