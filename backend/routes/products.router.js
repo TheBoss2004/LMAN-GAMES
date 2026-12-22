@@ -6,7 +6,6 @@ export const productsRouter = express.Router();
 
 productsRouter.get("/", productsController.getAllProducts);
 productsRouter.get("/game/:gameId", productsController.getProductsByGameId);
-
 // GET / -> getAllProducts
 // GET /:id -> getProductById
 // POST / -> createProduct

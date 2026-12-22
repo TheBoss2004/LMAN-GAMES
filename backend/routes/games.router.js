@@ -8,4 +8,3 @@ gamesRouter.get("/:id", gamesController.getGameById);
 gamesRouter.get("/:id/images", gamesController.getGameImages);
 gamesRouter.get("/:id/developers", gamesController.getGameDevelopers);
 gamesRouter.get("/:id/publishers", gamesController.getGamePublishers);
-gamesRouter.get("/search/:search", gamesController.searchGames);

@@ -21,6 +21,7 @@ export async function getProductsByGameId(req, res) {
     res.status(500).json({ error: error.message });
   }
 }
+
 // createProduct - opret produkt og lagerrække
 // updateProduct - ret produkt
 // deleteProduct - slet produkt (ingen ON DELETE CASCADE)

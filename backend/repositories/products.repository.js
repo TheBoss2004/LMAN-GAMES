@@ -102,6 +102,7 @@ export async function getProductsByGameId(gameId) {
 
   return result.rows;
 }
+
 // createProduct - opret produkt og lagerrække i inventory
 // updateProduct - ret række i game_products
 // deleteProduct - slet produkt uden ON DELETE CASCADE

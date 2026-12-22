@@ -58,16 +58,6 @@ export async function getGamePublishers(req, res) {
   }
 }
 
-export async function searchGames(req, res) {
-  try {
-    const search = req.params.search;
-    const games = await gamesRepository.searchGames(search);
-
-    res.status(200).json(games);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-}
 // createGame - opret spil
 // updateGame - ret spil
 // deleteGame - slet spil (ingen ON DELETE CASCADE)

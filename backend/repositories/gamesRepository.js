@@ -73,11 +73,3 @@ export async function getGamePublishers(gameId) {
 
   return result.rows;
 }
-
-export async function searchGames(search) {
-  const games = await getAllGames();
-
-  return games.filter(game =>
-    game.title.toLowerCase().includes(search.toLowerCase())
-  );
-}
