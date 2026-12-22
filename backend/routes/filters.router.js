@@ -3,6 +3,7 @@ import * as filtersController from "../controllers/filters.controller.js";
 
 export const filtersRouter = express.Router();
 
+filtersRouter.get("/games/filter", filtersController.filterGames);
 filtersRouter.get("/games/search/:search", filtersController.searchGames);
 filtersRouter.get("/games/platform/:platform", filtersController.filterGamesByPlatform);
 filtersRouter.get("/games/genre/:genre", filtersController.filterGamesByGenre);

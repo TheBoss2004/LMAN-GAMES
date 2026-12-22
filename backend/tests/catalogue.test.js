@@ -1,0 +1,150 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test, mock } from "node:test";
+
+let calls = [];
+let responder = () => ({ rows: [], rowCount: 0 });
+let releases = 0;
+const query = async (sql, values) => {
+  sql = sql.replace(/\s+/g, " ").trim();
+  calls.push({ sql, values });
+  return responder(sql, values);
+};
+mock.module("../db.js", { defaultExport: {
+  query,
+  connect: async () => ({ query, release() { releases++; } })
+} });
+const games = await import("../controllers/games.controller.js");
+const products = await import("../controllers/products.controller.js");
+
+function response() {
+  return {
+    statusCode: 0, body: undefined,
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+    send() { return this; }
+  };
+}
+
+function reset(fn) { calls = []; releases = 0; responder = fn; }
+const gameBody = { title: "Test", description: "Test description", release_date: "2025-09-04", age_rating_id: 2 };
+const productBody = { game_id: 72, platform_id: 49, sku: "TEST-72-49", edition: "Standard", price: 149 };
+
+test("games creation matches schema and uses generated ID", async () => {
+  reset(() => ({ rows: [{ game_id: 135244 }], rowCount: 1 }));
+  const res = response();
+  await games.createGame({ body: gameBody }, res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.body.game_id, 135244);
+  assert.match(calls[0].sql, /^INSERT INTO games \(title, description, release_date, age_rating_id\)/);
+  assert.deepEqual(calls[0].values, ["Test", "Test description", "2025-09-04", 2]);
+});
+
+test("invalid game data and IDs are rejected before SQL", async () => {
+  reset(() => { throw Error("Unexpected query"); });
+  for (const body of [{ title: " " }, { ...gameBody, release_date: "2025-02-30" }]) {
+    const res = response();
+    await games.createGame({ body }, res);
+    assert.equal(res.statusCode, 400);
+  }
+  const res = response();
+  await games.getGameById({ params: { id: "abc" } }, res);
+  assert.equal(res.statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("missing game update returns 404; foreign key deletion returns 409", async () => {
+  reset(() => ({ rows: [], rowCount: 0 }));
+  let res = response();
+  await games.updateGame({ params: { id: "123" }, body: gameBody }, res);
+  assert.equal(res.statusCode, 404);
+  reset(() => { throw Object.assign(Error("FK"), { code: "23503" }); });
+  res = response();
+  await games.deleteGame({ params: { id: "123" } }, res);
+  assert.equal(res.statusCode, 409);
+});
+
+test("junction delete is restricted to correct game and relation", async () => {
+  reset(() => ({ rows: [], rowCount: 1 }));
+  const res = response();
+  await games.removeGameDeveloper({ params: { id: "10", developerId: "2" } }, res);
+  assert.equal(res.statusCode, 204);
+  assert.match(calls[0].sql, /WHERE game_id = \$1 AND developer_id = \$2/);
+  assert.deepEqual(calls[0].values, [10, 2]);
+});
+
+test("new cover image replaces prior cover in one transaction", async () => {
+  reset(sql => ({ rows: sql.startsWith("INSERT") ? [{ image_id: 401 }] : [], rowCount: 1 }));
+  const res = response();
+  await games.addGameImage({ params: { id: "10" }, body: {
+    image_path: "/images/test.jpg", alt_text: "Cover", display_order: 0, is_cover: true
+  } }, res);
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["BEGIN", "SELECT", "UPDATE", "INSERT", "COMMIT"]);
+  assert.equal(releases, 1);
+});
+
+test("create product creates inventory in same transaction", async () => {
+  reset(sql => ({ rows: sql.startsWith("INSERT INTO game_products") ? [{ product_id: 162 }] : [], rowCount: 1 }));
+  const res = response();
+  await products.createProduct({ body: productBody }, res);
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["BEGIN", "INSERT", "INSERT", "COMMIT"]);
+  assert.deepEqual(calls[2].values, [162]);
+  assert.equal(releases, 1);
+});
+
+test("product creation rolls back if inventory creation fails", async () => {
+  reset(sql => {
+    if (sql.startsWith("INSERT INTO inventory")) throw Object.assign(Error("conflict"), { code: "23505" });
+    return { rows: [{ product_id: 162 }], rowCount: 1 };
+  });
+  const res = response();
+  await products.createProduct({ body: productBody }, res);
+  assert.equal(res.statusCode, 409);
+  assert.equal(calls.at(-1).sql, "ROLLBACK");
+  assert.equal(releases, 1);
+});
+
+test("deleting a product with order history rolls back owned stock/rate deletion", async () => {
+  reset(sql => {
+    if (sql.startsWith("DELETE FROM game_products")) throw Object.assign(Error("FK"), { code: "23503" });
+    return { rows: [{ product_id: 162 }], rowCount: 1 };
+  });
+  const res = response();
+  await products.deleteProduct({ params: { id: "162" } }, res);
+  assert.equal(res.statusCode, 409);
+  assert.equal(calls.at(-1).sql, "ROLLBACK");
+  assert.equal(releases, 1);
+});
+
+test("rate updates scope by both identifiers and return 404 if missing", async () => {
+  reset(() => ({ rows: [], rowCount: 0 }));
+  const res = response();
+  await products.updateRentalRate({ params: { id: "162", rateId: "484" }, body: { price: 12 } }, res);
+  assert.equal(res.statusCode, 404);
+  assert.match(calls[0].sql, /WHERE product_id = \$2 AND rate_id = \$3/);
+  assert.deepEqual(calls[0].values, [12, 162, 484]);
+});
+
+test("invalid price and rental duration return 400", async () => {
+  reset(() => { throw Error("Unexpected query"); });
+  let res = response();
+  await products.createProduct({ body: { ...productBody, price: -1 } }, res);
+  assert.equal(res.statusCode, 400);
+  res = response();
+  await products.createRentalRate({ params: { id: "162" }, body: { duration_days: 5, price: 12 } }, res);
+  assert.equal(res.statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("all registered Games and Products routes reference actual handlers", () => {
+  for (const [file, controller, count] of [
+    ["games", games, 16], ["products", products, 9]
+  ]) {
+    const source = readFileSync(new URL("../routes/" + file + ".router.js", import.meta.url), "utf8");
+    const matches = [...source.matchAll(/Router\.(get|post|put|delete)\("[^"]+", \w+Controller\.(\w+)\);/g)];
+    assert.equal(matches.length, count);
+    for (const match of matches) assert.equal(typeof controller[match[2]], "function");
+  }
+});

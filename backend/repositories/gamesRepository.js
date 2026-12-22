@@ -73,3 +73,104 @@ export async function getGamePublishers(gameId) {
 
   return result.rows;
 }
+
+// Games: create, update and delete (the database generates game_id).
+export async function createGame({ title, description, release_date, age_rating_id }) {
+  const result = await db.query(
+    `INSERT INTO games (title, description, release_date, age_rating_id)
+     VALUES ($1, $2, $3, $4) RETURNING *`,
+    [title, description, release_date, age_rating_id]
+  );
+  return result.rows[0];
+}
+
+export async function updateGame(id, { title, description, release_date, age_rating_id }) {
+  const result = await db.query(
+    `UPDATE games SET title = $1, description = $2, release_date = $3, age_rating_id = $4
+     WHERE game_id = $5 RETURNING *`,
+    [title, description, release_date, age_rating_id, id]
+  );
+  return result.rows[0];
+}
+
+// Foreign keys prevent deleting games with dependent records.
+export async function deleteGame(id) {
+  const result = await db.query("DELETE FROM games WHERE game_id = $1", [id]);
+  return result.rowCount;
+}
+
+export async function addGameGenre(gameId, genreId) {
+  const result = await db.query(
+    "INSERT INTO game_genres (game_id, genre_id) VALUES ($1, $2) RETURNING *",
+    [gameId, genreId]);
+  return result.rows[0];
+}
+
+export async function removeGameGenre(gameId, genreId) {
+  const result = await db.query(
+    "DELETE FROM game_genres WHERE game_id = $1 AND genre_id = $2",
+    [gameId, genreId]);
+  return result.rowCount;
+}
+
+export async function addGameDeveloper(gameId, developerId) {
+  const result = await db.query(
+    "INSERT INTO game_developers (game_id, developer_id) VALUES ($1, $2) RETURNING *",
+    [gameId, developerId]);
+  return result.rows[0];
+}
+
+export async function removeGameDeveloper(gameId, developerId) {
+  const result = await db.query(
+    "DELETE FROM game_developers WHERE game_id = $1 AND developer_id = $2",
+    [gameId, developerId]);
+  return result.rowCount;
+}
+
+export async function addGamePublisher(gameId, publisherId) {
+  const result = await db.query(
+    "INSERT INTO game_publishers (game_id, publisher_id) VALUES ($1, $2) RETURNING *",
+    [gameId, publisherId]);
+  return result.rows[0];
+}
+
+export async function removeGamePublisher(gameId, publisherId) {
+  const result = await db.query(
+    "DELETE FROM game_publishers WHERE game_id = $1 AND publisher_id = $2",
+    [gameId, publisherId]);
+  return result.rowCount;
+}
+
+export async function addGameImage(gameId, { image_path, alt_text, display_order, is_cover }) {
+  // Lock the parent so concurrent image inserts cannot set multiple covers.
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const game = await client.query("SELECT game_id FROM games WHERE game_id = $1 FOR UPDATE", [gameId]);
+    if (game.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return undefined;
+    }
+    if (is_cover) {
+      await client.query("UPDATE game_images SET is_cover = false WHERE game_id = $1 AND is_cover = true", [gameId]);
+    }
+    const result = await client.query(
+      `INSERT INTO game_images (game_id, image_path, alt_text, display_order, is_cover)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [gameId, image_path, alt_text, display_order, is_cover]);
+    await client.query("COMMIT");
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function removeGameImage(gameId, imageId) {
+  const result = await db.query(
+    "DELETE FROM game_images WHERE game_id = $1 AND image_id = $2",
+    [gameId, imageId]);
+  return result.rowCount;
+}

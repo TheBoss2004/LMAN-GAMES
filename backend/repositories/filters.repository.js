@@ -13,7 +13,7 @@ export async function filterGamesByPlatform(platform) {
   const games = await getAllGames();
 
   return games.filter(game =>
-    game.platforms.includes(platform)
+    (game.platforms ?? []).includes(platform)
   );
 }
 
@@ -21,7 +21,7 @@ export async function filterGamesByGenre(genre) {
   const games = await getAllGames();
 
   return games.filter(game =>
-    game.genres.includes(genre)
+    (game.genres ?? []).includes(genre)
   );
 }
 
@@ -42,8 +42,9 @@ function rentalPriceField(days) {
 
 function filterByPrice(products, field, minPrice, maxPrice) {
   return products.filter(product => {
+    if (product[field] === null || product[field] === undefined) return false;
     const price = Number(product[field]);
-    return price >= minPrice && price <= maxPrice;
+    return Number.isFinite(price) && price >= minPrice && price <= maxPrice;
   });
 }
 
@@ -54,7 +55,7 @@ function sortByPrice(items, field, order) {
 
 async function getRentalProducts(field) {
   const products = await getAllProducts();
-  return products.filter(product => product[field] !== null);
+  return products.filter(product => product[field] !== null && product[field] !== undefined);
 }
 
 export async function filterProductsByPrice(minPrice, maxPrice) {
@@ -69,7 +70,7 @@ export async function filterProductsByRentalPrice(minPrice, maxPrice, rentalDays
 }
 
 export async function sortProductsByPrice(order) {
-  return sortByPrice(await getAllProducts(), "purchase_price", order);
+  return sortByPrice(filterByPrice(await getAllProducts(), "purchase_price", 0, Infinity), "purchase_price", order);
 }
 
 export async function sortProductsByRentalPrice(order, rentalDays) {
@@ -83,10 +84,14 @@ export async function filterGames(filters) {
   const field = renting ? rentalPriceField(filters.rentalDays) : "purchase_price";
   let products = renting ? await getRentalProducts(field) : await getAllProducts();
 
+  if (filters.search) {
+    games = games.filter(game => game.title.toLowerCase().includes(filters.search.toLowerCase()));
+  }
+
   // Filter by genre
   if (filters.genres.length > 0) {
     games = games.filter(game =>
-      game.genres.some(genre => filters.genres.includes(genre))
+      (game.genres ?? []).some(genre => filters.genres.includes(genre))
     );
   }
 
