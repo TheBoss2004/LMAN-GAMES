@@ -1,0 +1,12 @@
+info:
+  name: filter games combined
+  type: http
+http:
+  method: GET
+  url: http://localhost:3000/games/filter?mode=rent&rentalDays=14&minPrice=0&maxPrice=200&sort=price-asc
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

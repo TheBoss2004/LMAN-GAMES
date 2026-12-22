@@ -2,11 +2,12 @@
 import db from "../db.js";
 
 // getAllProducts - hent produkter fra game_products
-export async function getAllProducts() {
+async function selectProducts(productId = null) {
   const result = await db.query(`
     SELECT
       gp.product_id,
       gp.game_id,
+      gp.platform_id,
       g.title,
       p.name AS platform,
       gp.sku,
@@ -49,13 +50,23 @@ export async function getAllProducts() {
       ON gp.platform_id = p.platform_id
     LEFT JOIN inventory i
       ON gp.product_id = i.product_id
+    WHERE ($1::integer IS NULL OR gp.product_id = $1)
     ORDER BY g.title ASC, p.name ASC
-  `);
+  `, [productId]);
 
   return result.rows;
 }
 
-// getProductById - find produkt i game_products
+export async function getAllProducts() {
+  return selectProducts();
+}
+
+export async function getProductById(productId) {
+  const products = await selectProducts(productId);
+  return products[0];
+}
+
+// getProductsByGameId - find produkter til et spil
 export async function getProductsByGameId(gameId) {
   const result = await db.query(`
     SELECT
@@ -103,10 +114,77 @@ export async function getProductsByGameId(gameId) {
   return result.rows;
 }
 
-// createProduct - opret produkt og lagerrække i inventory
-// updateProduct - ret række i game_products
-// deleteProduct - slet produkt uden ON DELETE CASCADE
-// getRentalRates - hent rækker fra rental_rates
-// createRentalRate - opret lejepris i rental_rates
-// updateRentalRate - ret lejepris i rental_rates
-// Lejeperioder er 7, 14 eller 28 dage.
+// A new product and its initial inventory row must be created together.
+export async function createProduct({ game_id, platform_id, sku, edition, price }) {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(
+      `INSERT INTO game_products (game_id, platform_id, sku, edition, price)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [game_id, platform_id, sku, edition, price]);
+    const product = result.rows[0];
+    await client.query("INSERT INTO inventory (product_id) VALUES ($1)", [product.product_id]);
+    await client.query("COMMIT");
+    return product;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function updateProduct(id, { game_id, platform_id, sku, edition, price }) {
+  const result = await db.query(
+    `UPDATE game_products SET game_id = $1, platform_id = $2, sku = $3,
+       edition = $4, price = $5 WHERE product_id = $6 RETURNING *`,
+    [game_id, platform_id, sku, edition, price, id]);
+  return result.rows[0];
+}
+
+// Delete owned price/stock records atomically. Do not delete copies, carts
+// or order history; their foreign keys prevent this deletion and roll it back.
+export async function deleteProduct(id) {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const product = await client.query("SELECT product_id FROM game_products WHERE product_id = $1 FOR UPDATE", [id]);
+    if (product.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return 0;
+    }
+    await client.query("DELETE FROM rental_rates WHERE product_id = $1", [id]);
+    await client.query("DELETE FROM inventory WHERE product_id = $1", [id]);
+    const result = await client.query("DELETE FROM game_products WHERE product_id = $1", [id]);
+    await client.query("COMMIT");
+    return result.rowCount;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function getRentalRates(productId) {
+  const result = await db.query(
+    "SELECT * FROM rental_rates WHERE product_id = $1 ORDER BY duration_days",
+    [productId]);
+  return result.rows;
+}
+
+export async function createRentalRate(productId, durationDays, price) {
+  const result = await db.query(
+    `INSERT INTO rental_rates (product_id, duration_days, price)
+     VALUES ($1, $2, $3) RETURNING *`,
+    [productId, durationDays, price]);
+  return result.rows[0];
+}
+
+export async function updateRentalRate(productId, rateId, price) {
+  const result = await db.query(
+    "UPDATE rental_rates SET price = $1 WHERE product_id = $2 AND rate_id = $3 RETURNING *",
+    [price, productId, rateId]);
+  return result.rows[0];
+}

@@ -1,0 +1,57 @@
+# Combined catalogue filters
+
+`GET /games/filter` combines all catalogue filters in one request. Existing
+individual search, filter and sort endpoints remain available.
+
+| Query parameter | Accepted values | Default |
+| --- | --- | --- |
+| search | title substring (case-insensitive) | empty |
+| genres | comma-separated or repeated exact genre names | all |
+| platforms | comma-separated or repeated exact platform names | all |
+| mode | buy, rent | buy |
+| rentalDays | 7, 14, 28 | 7 |
+| minPrice | non-negative number | 0 |
+| maxPrice | non-negative number | no maximum |
+| sort | name-asc, name-desc, price-asc, price-desc | name-asc |
+
+Example:
+`GET /games/filter?mode=rent&rentalDays=14&minPrice=10&maxPrice=100&sort=price-asc`
+
+Each matching game includes its matching products and a numeric
+`display_price` (the lowest matching product price). Stock is returned
+unchanged, not used as a filter. Missing prices are excluded. Bad query values
+return 400.
+
+Run the automated filter tests with `npm test` in the backend folder
+(Node 22.3+; module mocking is experimental). Tests use fixture data instead
+of a live PostgreSQL database. The Bruno collection also includes a combined
+filter request for manual integration testing against the team's local DB.
+
+## Games and Products
+
+Games supports GET list/detail/images/developers/publishers, POST, PUT, DELETE,
+and POST/DELETE on game genres, developers, publishers and images. Image
+creation takes an existing image path (not a binary upload). Setting
+`is_cover: true` clears the previous cover in the same transaction.
+
+Products supports GET list/detail/by game, POST, PUT, DELETE, and
+GET/POST/PUT for rental rates. Product creation initializes inventory with
+the database defaults. Product deletion removes its own rental rates and
+inventory in a transaction; copies, cart items and order history are not
+deleted. Foreign key references cause a 409 and rollback. Game deletion
+also returns 409 if referenced; remove the dependent associations first.
+PUT expects the complete game or product body, as in the Bruno request
+examples.
+
+The existing Bruno collection has request examples for these routes.
+Their sample IDs may already refer to existing records. Use a disposable
+local test database, create a new game/product, and replace the example
+IDs with the IDs returned by POST before running update/delete requests.
+GET returns 200, successful POST 201, PUT 200, DELETE 204; invalid input
+400, missing record 404, unique/foreign key conflicts 409.
+
+The SQL was checked against the supplied database dump (schema dated
+2026-12-14); no real database was available for automated integration tests.
+The automated tests use mocked game data and database responses. These
+are local prototype routes, without authentication/authorization yet.
+Do not expose them on a public server before adding admin access controls.
