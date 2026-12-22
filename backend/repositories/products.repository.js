@@ -103,56 +103,6 @@ export async function getProductsByGameId(gameId) {
   return result.rows;
 }
 
-export async function filterProductsByPrice(minPrice, maxPrice) {
-  const products = await getAllProducts();
-
-  return products.filter(product =>
-    Number(product.purchase_price) >= minPrice &&
-    Number(product.purchase_price) <= maxPrice
-  );
-}
-
-export async function filterProductsByRentalPrice(minPrice, maxPrice) {
-  const products = await getAllProducts();
-
-  return products.filter(product =>
-    product.rental_price_7 !== null &&
-    Number(product.rental_price_7) >= minPrice &&
-    Number(product.rental_price_7) <= maxPrice
-  );
-}
-
-export async function sortProductsByPrice(order) {
-  const products = await getAllProducts();
-
-  if (order === "desc") {
-    return products.sort((a, b) =>
-      Number(b.purchase_price) - Number(a.purchase_price)
-    );
-  }
-
-  return products.sort((a, b) =>
-    Number(a.purchase_price) - Number(b.purchase_price)
-  );
-}
-
-export async function sortProductsByRentalPrice(order) {
-  const products = await getAllProducts();
-
-  const rentalProducts = products.filter(product =>
-    product.rental_price_7 !== null
-  );
-
-  if (order === "desc") {
-    return rentalProducts.sort((a, b) =>
-      Number(b.rental_price_7) - Number(a.rental_price_7)
-    );
-  }
-
-  return rentalProducts.sort((a, b) =>
-    Number(a.rental_price_7) - Number(b.rental_price_7)
-  );
-}
 // createProduct - opret produkt og lagerrække i inventory
 // updateProduct - ret række i game_products
 // deleteProduct - slet produkt uden ON DELETE CASCADE
