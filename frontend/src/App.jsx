@@ -33,6 +33,7 @@ import ZeroOne_CatalogueTitles from "./components/adminDashboard/ZeroOne_catalog
 import ZeroTwo_Customers from "./components/adminDashboard/ZeroTwo_customers.jsx";
 import ZeroThree_Requests from "./components/adminDashboard/ZeroThree_requests.jsx";
 import ActionCentre from "./components/adminDashboard/actionCentre.jsx";
+import ProfileStats from "./components/Profile/ProfileStats.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -82,6 +83,11 @@ function App() {
         <ZeroTwo_Customers onClose={() => console.log("Overlay closed")} />
         <ZeroThree_Requests onClose={() => console.log("Overlay closed")} />
         <ActionCentre onClose={() => console.log("Overlay closed")} />
+      </section>
+
+      <section className="">
+        <h1 className="xxl_title">My profile - Components</h1>
+        <ProfileStats onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
