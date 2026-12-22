@@ -18,7 +18,7 @@ export default function ActionCentre({ onClose }) {
           </p>
         </div>
 
-        <button className="text-white place-content-center w-auto bg-controls-bg py-3 px-10 rounded-xl">
+        <button className="text-white place-content-center w-55 bg-controls-bg py-3 px-10 rounded-xl">
           Review requests
         </button>
       </div>
@@ -33,7 +33,7 @@ export default function ActionCentre({ onClose }) {
           </p>
         </div>
 
-        <button className="text-white place-content-center w-auto bg-controls-bg py-3 px-11 rounded-xl">
+        <button className="text-white place-content-center w-55 bg-controls-bg py-3 px-10 rounded-xl">
           View inventory
         </button>
       </div>
