@@ -160,31 +160,38 @@ export async function removeGamePublisher(gameId, publisherId) {
 }
 
 export async function addGameImage(gameId, imagePath, altText, displayOrder, isCover) {
-  // Lås spillet, så der kun kan tilføjes ét cover ad gangen.
-  const client = await db.connect();
-  try {
-    // Start en transaktion, så alle ændringer enten lykkes eller fortrydes.
-    await client.query("BEGIN");
-    const game = await client.query("SELECT game_id FROM games WHERE game_id = $1 FOR UPDATE", [gameId]);
-    if (game.rowCount === 0) {
-      await client.query("ROLLBACK");
-      return undefined;
-    }
-    if (isCover) {
-      await client.query("UPDATE game_images SET is_cover = false WHERE game_id = $1 AND is_cover = true", [gameId]);
-    }
-    const result = await client.query(
-      `INSERT INTO game_images (game_id, image_path, alt_text, display_order, is_cover)
-       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [gameId, imagePath, altText, displayOrder, isCover]);
-    await client.query("COMMIT");
-    return result.rows[0];
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
+  // Tjek først, at spillet findes.
+  const game = await db.query(`
+    SELECT game_id
+    FROM games
+    WHERE game_id = $1
+  `, [gameId]);
+
+  if (game.rowCount === 0) {
+    return undefined;
   }
+
+  // Tilføj billedet først, uden at ændre det eksisterende cover.
+  const result = await db.query(`
+    INSERT INTO game_images (game_id, image_path, alt_text, display_order, is_cover)
+    VALUES ($1, $2, $3, $4, false)
+    RETURNING *
+  `, [gameId, imagePath, altText, displayOrder]);
+
+  const image = result.rows[0];
+
+  if (isCover) {
+    // Det nye billede bliver cover, og de andre billeder bliver ikke cover.
+    await db.query(`
+      UPDATE game_images
+      SET is_cover = (image_id = $1)
+      WHERE game_id = $2
+    `, [image.image_id, gameId]);
+
+    image.is_cover = true;
+  }
+
+  return image;
 }
 
 export async function removeGameImage(gameId, imageId) {

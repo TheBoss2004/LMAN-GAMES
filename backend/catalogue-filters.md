@@ -32,13 +32,14 @@ filter request for manual integration testing against the team's local DB.
 Games supports GET list/detail/images/developers/publishers, POST, PUT, DELETE,
 and POST/DELETE on game genres, developers, publishers and images. Image
 creation takes an existing image path (not a binary upload). Setting
-`is_cover: true` clears the previous cover in the same transaction.
+`is_cover: true` inserts the image first, then sets it as the cover with one UPDATE.
 
 Products supports GET list/detail/by game, POST, PUT, DELETE, and
 GET/POST/PUT for rental rates. Product creation initializes inventory with
 the database defaults. Product deletion removes its own rental rates and
-inventory in a transaction; copies, cart items and order history are not
-deleted. Foreign key references cause a 409 and rollback. Game deletion
+inventory after checking for related copies, cart items and sales. If
+related records exist, the API returns 409 without deleting anything.
+Game deletion
 also returns 409 if referenced; remove the dependent associations first.
 PUT expects the complete game or product body, as in the Bruno request
 examples.
@@ -63,8 +64,11 @@ explicit results (rows or rowCount). Controllers read request values, check
 them with simple if statements, call the repository and return the HTTP
 status. The small shared validation file only checks IDs, prices and dates.
 
-Transactions remain where several database writes must succeed together:
-creating a product with inventory, deleting a product with its own rates
-and inventory, and replacing a cover image. BEGIN starts the transaction,
-COMMIT saves it, ROLLBACK cancels it if something fails, and release returns
-the connection to the pool. Tests are separate from the application code.
+As Peter explained, explicit database transactions are outside the first
+semester syllabus. The repositories use ordinary db.query() calls and
+simple SQL. Multi-step operations are not atomic: if a later query fails,
+an earlier successful query remains saved. The local prototype checks
+product references before deleting stock or prices and inserts an image
+before replacing the cover to reduce that risk. A failed operation may
+require checking and correcting the data manually. Tests are separate
+from application code.

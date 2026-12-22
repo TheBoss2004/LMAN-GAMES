@@ -4,15 +4,13 @@ import { test, mock } from "node:test";
 
 let calls = [];
 let responder = () => ({ rows: [], rowCount: 0 });
-let releases = 0;
 const query = async (sql, values) => {
   sql = sql.replace(/\s+/g, " ").trim();
   calls.push({ sql, values });
   return responder(sql, values);
 };
 mock.module("../db.js", { defaultExport: {
-  query,
-  connect: async () => ({ query, release() { releases++; } })
+  query
 } });
 const games = await import("../controllers/games.controller.js");
 const products = await import("../controllers/products.controller.js");
@@ -26,7 +24,7 @@ function response() {
   };
 }
 
-function reset(fn) { calls = []; releases = 0; responder = fn; }
+function reset(fn) { calls = []; responder = fn; }
 const gameBody = { title: "Test", description: "Test description", release_date: "2025-09-04", age_rating_id: 2 };
 const productBody = { game_id: 72, platform_id: 49, sku: "TEST-72-49", edition: "Standard", price: 149 };
 
@@ -73,28 +71,53 @@ test("junction delete is restricted to correct game and relation", async () => {
   assert.deepEqual(calls[0].values, [10, 2]);
 });
 
-test("new cover image replaces prior cover in one transaction", async () => {
-  reset(sql => ({ rows: sql.startsWith("INSERT") ? [{ image_id: 401 }] : [], rowCount: 1 }));
+test("new cover image is inserted before changing the cover status", async () => {
+  reset(sql => ({ rows: sql.startsWith("INSERT") ? [{ image_id: 401, is_cover: false }] : [], rowCount: 1 }));
   const res = response();
   await games.addGameImage({ params: { id: "10" }, body: {
     image_path: "/images/test.jpg", alt_text: "Cover", display_order: 0, is_cover: true
   } }, res);
   assert.equal(res.statusCode, 201);
-  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["BEGIN", "SELECT", "UPDATE", "INSERT", "COMMIT"]);
-  assert.equal(releases, 1);
+  assert.equal(res.body.is_cover, true);
+  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["SELECT", "INSERT", "UPDATE"]);
+  assert.match(calls[2].sql, /SET is_cover = \(image_id = \$1\) WHERE game_id = \$2/);
+  assert.deepEqual(calls[2].values, [401, 10]);
 });
 
-test("create product creates inventory in same transaction", async () => {
+test("inserting a regular image leaves the cover unchanged", async () => {
+  reset(sql => ({ rows: sql.startsWith("INSERT") ? [{ image_id: 401, is_cover: false }] : [], rowCount: 1 }));
+  const res = response();
+  await games.addGameImage({ params: { id: "10" }, body: {
+    image_path: "/images/test.jpg", alt_text: "Screenshot", display_order: 0, is_cover: false
+  } }, res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.body.is_cover, false);
+  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["SELECT", "INSERT"]);
+});
+
+test("failed image insert leaves the old cover untouched", async () => {
+  reset(sql => {
+    if (sql.startsWith("INSERT")) throw Object.assign(Error("duplicate"), { code: "23505" });
+    return { rows: [{ game_id: 10 }], rowCount: 1 };
+  });
+  const res = response();
+  await games.addGameImage({ params: { id: "10" }, body: {
+    image_path: "/images/test.jpg", alt_text: "Cover", display_order: 0, is_cover: true
+  } }, res);
+  assert.equal(res.statusCode, 409);
+  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["SELECT", "INSERT"]);
+});
+
+test("create product creates inventory using the generated product ID", async () => {
   reset(sql => ({ rows: sql.startsWith("INSERT INTO game_products") ? [{ product_id: 162 }] : [], rowCount: 1 }));
   const res = response();
   await products.createProduct({ body: productBody }, res);
   assert.equal(res.statusCode, 201);
-  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["BEGIN", "INSERT", "INSERT", "COMMIT"]);
-  assert.deepEqual(calls[2].values, [162]);
-  assert.equal(releases, 1);
+  assert.deepEqual(calls.map(c => c.sql.split(" ")[0]), ["INSERT", "INSERT"]);
+  assert.deepEqual(calls[1].values, [162]);
 });
 
-test("product creation rolls back if inventory creation fails", async () => {
+test("product creation reports an error if inventory creation fails", async () => {
   reset(sql => {
     if (sql.startsWith("INSERT INTO inventory")) throw Object.assign(Error("conflict"), { code: "23505" });
     return { rows: [{ product_id: 162 }], rowCount: 1 };
@@ -102,20 +125,31 @@ test("product creation rolls back if inventory creation fails", async () => {
   const res = response();
   await products.createProduct({ body: productBody }, res);
   assert.equal(res.statusCode, 409);
-  assert.equal(calls.at(-1).sql, "ROLLBACK");
-  assert.equal(releases, 1);
+  assert.equal(calls.length, 2);
 });
 
-test("deleting a product with order history rolls back owned stock/rate deletion", async () => {
-  reset(sql => {
-    if (sql.startsWith("DELETE FROM game_products")) throw Object.assign(Error("FK"), { code: "23503" });
-    return { rows: [{ product_id: 162 }], rowCount: 1 };
-  });
+test("product with related sales, carts or copies is rejected before deleting anything", async () => {
+  for (const table of ["sale_items", "cart_items", "game_copies"]) {
+    reset(sql => ({ rows: [], rowCount: sql.includes("FROM " + table) ? 1 : 0 }));
+    const res = response();
+    await products.deleteProduct({ params: { id: "162" } }, res);
+    assert.equal(res.statusCode, 409);
+    assert.equal(calls.length, 3);
+    assert.ok(calls.every(call => call.sql.startsWith("SELECT")));
+  }
+});
+
+test("unused product deletes its rental rates and stock before the product", async () => {
+  reset(sql => ({ rows: [], rowCount: sql.startsWith("DELETE") ? 1 : 0 }));
   const res = response();
   await products.deleteProduct({ params: { id: "162" } }, res);
-  assert.equal(res.statusCode, 409);
-  assert.equal(calls.at(-1).sql, "ROLLBACK");
-  assert.equal(releases, 1);
+  assert.equal(res.statusCode, 204);
+  assert.deepEqual(calls.slice(3).map(c => c.sql), [
+    "DELETE FROM rental_rates WHERE product_id = $1",
+    "DELETE FROM inventory WHERE product_id = $1",
+    "DELETE FROM game_products WHERE product_id = $1"
+  ]);
+  assert.ok(calls.every(call => call.values[0] === 162));
 });
 
 test("rate updates scope by both identifiers and return 404 if missing", async () => {
@@ -154,7 +188,7 @@ test("product prices can be numeric strings but booleans and excess precision ar
   const res = response();
   await products.createProduct({ body: { ...productBody, price: "12.50" } }, res);
   assert.equal(res.statusCode, 201);
-  assert.equal(calls[1].values[4], 12.5);
+  assert.equal(calls[0].values[4], 12.5);
 
   for (const body of [
     { ...productBody, price: 12.345 },
