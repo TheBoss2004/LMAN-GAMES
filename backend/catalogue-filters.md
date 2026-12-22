@@ -52,8 +52,18 @@ GET returns 200, successful POST 201, PUT 200, DELETE 204; invalid input
 400, missing record 404, unique/foreign key conflicts 409.
 
 The SQL was checked against the supplied database dump (schema dated
-2026-12-14); no real database was available for automated integration tests.
-The automated tests use mocked game data and database responses. These
+2026-12-14). On 22 December 2026, the backup was restored into a separate
+PostgreSQL 18.6 database and the Express server was tested with 53 HTTP
+requests; all passed, covering all 34 Games, Products and Filters routes,
+including success and error cases. Temporary records were created and removed
+in the isolated copy. The team's own running database was not changed.
+
+Games return release_date as text (YYYY-MM-DD) so a SQL DATE is not shifted
+back a day when converted to UTC in JavaScript. The database column is still
+a DATE. The Bruno collection now also includes read-only checks for missing
+games/products (404) and an invalid combined price range (400).
+
+The regular npm test suite uses mocked game data and database responses. These
 are local prototype routes, without authentication/authorization yet.
 Do not expose them on a public server before adding admin access controls.
 

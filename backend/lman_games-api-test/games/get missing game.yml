@@ -1,0 +1,14 @@
+info:
+  name: get missing game (expect 404)
+  type: http
+
+http:
+  method: GET
+  url: http://localhost:3000/games/2147483647
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

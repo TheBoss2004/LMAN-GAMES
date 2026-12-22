@@ -3,7 +3,11 @@ import db from "../db.js";
 export async function getAllGames() {
   const result = await db.query(`
     SELECT
-      g.*,
+      g.game_id,
+      g.title,
+      g.description,
+      CAST(g.release_date AS text) AS release_date,
+      g.age_rating_id,
       gi.image_path AS cover_image,
       ARRAY_AGG(DISTINCT p.name) AS platforms,
       ARRAY_AGG(DISTINCT ge.name) AS genres,
@@ -31,7 +35,8 @@ export async function getAllGames() {
 
 export async function getGameById(id) {
   const result = await db.query(`
-    SELECT *
+    SELECT game_id, title, description,
+      CAST(release_date AS text) AS release_date, age_rating_id
     FROM games
     WHERE game_id = $1
   `, [id]);
@@ -79,7 +84,8 @@ export async function createGame(title, description, releaseDate, ageRatingId) {
   const result = await db.query(`
     INSERT INTO games (title, description, release_date, age_rating_id)
     VALUES ($1, $2, $3, $4)
-    RETURNING *
+    RETURNING game_id, title, description,
+      CAST(release_date AS text) AS release_date, age_rating_id
   `, [title, description, releaseDate, ageRatingId]);
 
   return result.rows[0];
@@ -90,7 +96,8 @@ export async function updateGame(id, title, description, releaseDate, ageRatingI
     UPDATE games
     SET title = $1, description = $2, release_date = $3, age_rating_id = $4
     WHERE game_id = $5
-    RETURNING *
+    RETURNING game_id, title, description,
+      CAST(release_date AS text) AS release_date, age_rating_id
   `, [title, description, releaseDate, ageRatingId, id]);
 
   return result.rows[0];
