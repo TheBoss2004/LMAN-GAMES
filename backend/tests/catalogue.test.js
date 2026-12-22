@@ -203,3 +203,12 @@ test("product prices can be numeric strings but booleans and excess precision ar
     assert.equal(calls.length, 0);
   }
 });
+
+test("game release dates are returned as text so the day does not change with the timezone", async () => {
+  reset(() => ({ rows: [{ game_id: 1, release_date: "2026-01-01" }], rowCount: 1 }));
+  const res = response();
+  await games.getGameById({ params: { id: "1" } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.match(calls[0].sql, /CAST\(release_date AS text\) AS release_date/);
+  assert.equal(res.body.release_date, "2026-01-01");
+});
