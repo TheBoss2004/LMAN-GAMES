@@ -1,183 +1,454 @@
-// Controllere for spil; bruger games, game_genres, game_developers, game_publishers, game_images.
+// Controllere for spil.
 import * as gamesRepository from "../repositories/gamesRepository.js";
-import { badRequest, integer, requiredText, optionalText, optionalDate, sendError, notFound } from "../utils/catalogueValidation.js";
+import { validId, validDate } from "../utils/catalogueValidation.js";
 
 export async function getAllGames(req, res) {
   try {
     const games = await gamesRepository.getAllGames();
     res.status(200).json(games);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function getGameById(req, res) {
   try {
-    const id = integer(req.params.id, "game_id");
+    const id = Number(req.params.id);
+    if (!validId(id)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
     const game = await gamesRepository.getGameById(id);
-
     if (!game) {
       return res.status(404).json({ message: "Game not found" });
     }
-
     res.status(200).json(game);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function getGameImages(req, res) {
   try {
-    const gameId = integer(req.params.id, "game_id");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
     const images = await gamesRepository.getGameImages(gameId);
-
     res.status(200).json(images);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function getGameDevelopers(req, res) {
   try {
-    const gameId = integer(req.params.id, "game_id");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
     const developers = await gamesRepository.getGameDevelopers(gameId);
-
     res.status(200).json(developers);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function getGamePublishers(req, res) {
   try {
-    const gameId = integer(req.params.id, "game_id");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
     const publishers = await gamesRepository.getGamePublishers(gameId);
-
     res.status(200).json(publishers);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
-}
-
-function gameData(body = {}) {
-  const { title, description, release_date, age_rating_id } = body;
-  return {
-    title: requiredText(title, "title", 150),
-    description: optionalText(description, "description"),
-    release_date: optionalDate(release_date),
-    age_rating_id: age_rating_id == null ? null : integer(age_rating_id, "age_rating_id")
-  };
 }
 
 export async function createGame(req, res) {
   try {
-    const game = await gamesRepository.createGame(gameData(req.body));
+    const { title, description, release_date: releaseDate, age_rating_id: ageRatingId } = req.body || {};
+
+    if (typeof title !== "string" || title.trim() === "" || title.trim().length > 150) {
+      return res.status(400).json({ message: "Invalid title" });
+    }
+    if (description != null && typeof description !== "string") {
+      return res.status(400).json({ message: "Invalid description" });
+    }
+    if (!validDate(releaseDate)) {
+      return res.status(400).json({ message: "Invalid release date" });
+    }
+    if (ageRatingId != null && !validId(ageRatingId)) {
+      return res.status(400).json({ message: "Invalid age rating" });
+    }
+
+    let ratingId = null;
+    if (ageRatingId != null) {
+      ratingId = Number(ageRatingId);
+    }
+    const game = await gamesRepository.createGame(
+      title.trim(), description, releaseDate, ratingId
+    );
     res.status(201).json(game);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function updateGame(req, res) {
   try {
-    const game = await gamesRepository.updateGame(integer(req.params.id, "game_id"), gameData(req.body));
-    if (!game) return notFound(res, "Game not found");
+    const id = Number(req.params.id);
+    if (!validId(id)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const { title, description, release_date: releaseDate, age_rating_id: ageRatingId } = req.body || {};
+
+    if (typeof title !== "string" || title.trim() === "" || title.trim().length > 150) {
+      return res.status(400).json({ message: "Invalid title" });
+    }
+    if (description != null && typeof description !== "string") {
+      return res.status(400).json({ message: "Invalid description" });
+    }
+    if (!validDate(releaseDate)) {
+      return res.status(400).json({ message: "Invalid release date" });
+    }
+    if (ageRatingId != null && !validId(ageRatingId)) {
+      return res.status(400).json({ message: "Invalid age rating" });
+    }
+
+    let ratingId = null;
+    if (ageRatingId != null) {
+      ratingId = Number(ageRatingId);
+    }
+    const game = await gamesRepository.updateGame(
+      id, title.trim(), description, releaseDate, ratingId
+    );
+    if (!game) {
+      return res.status(404).json({ message: "Game not found" });
+    }
     res.status(200).json(game);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function deleteGame(req, res) {
   try {
-    const deleted = await gamesRepository.deleteGame(integer(req.params.id, "game_id"));
-    if (!deleted) return notFound(res, "Game not found");
+    const id = Number(req.params.id);
+    if (!validId(id)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const deleted = await gamesRepository.deleteGame(id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Game not found" });
+    }
     res.status(204).send();
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function addGameGenre(req, res) {
   try {
-    const row = await gamesRepository.addGameGenre(integer(req.params.id, "game_id"), integer(req.body?.genre_id, "genre_id"));
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const genreId = req.body?.genre_id;
+    if (!validId(genreId)) {
+      return res.status(400).json({ message: "Invalid genre ID" });
+    }
+
+    const row = await gamesRepository.addGameGenre(gameId, Number(genreId));
     res.status(201).json(row);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function removeGameGenre(req, res) {
   try {
-    const deleted = await gamesRepository.removeGameGenre(integer(req.params.id, "game_id"), integer(req.params.genreId, "genre_id"));
-    if (!deleted) return notFound(res, "Game genre not found");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const genreId = Number(req.params.genreId);
+    if (!validId(genreId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const deleted = await gamesRepository.removeGameGenre(gameId, genreId);
+    if (!deleted) {
+      return res.status(404).json({ message: "Game genre not found" });
+    }
     res.status(204).send();
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function addGameDeveloper(req, res) {
   try {
-    const row = await gamesRepository.addGameDeveloper(integer(req.params.id, "game_id"), integer(req.body?.developer_id, "developer_id"));
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const developerId = req.body?.developer_id;
+    if (!validId(developerId)) {
+      return res.status(400).json({ message: "Invalid developer ID" });
+    }
+
+    const row = await gamesRepository.addGameDeveloper(gameId, Number(developerId));
     res.status(201).json(row);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function removeGameDeveloper(req, res) {
   try {
-    const deleted = await gamesRepository.removeGameDeveloper(integer(req.params.id, "game_id"), integer(req.params.developerId, "developer_id"));
-    if (!deleted) return notFound(res, "Game developer not found");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const developerId = Number(req.params.developerId);
+    if (!validId(developerId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const deleted = await gamesRepository.removeGameDeveloper(gameId, developerId);
+    if (!deleted) {
+      return res.status(404).json({ message: "Game developer not found" });
+    }
     res.status(204).send();
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function addGamePublisher(req, res) {
   try {
-    const row = await gamesRepository.addGamePublisher(integer(req.params.id, "game_id"), integer(req.body?.publisher_id, "publisher_id"));
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const publisherId = req.body?.publisher_id;
+    if (!validId(publisherId)) {
+      return res.status(400).json({ message: "Invalid publisher ID" });
+    }
+
+    const row = await gamesRepository.addGamePublisher(gameId, Number(publisherId));
     res.status(201).json(row);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function removeGamePublisher(req, res) {
   try {
-    const deleted = await gamesRepository.removeGamePublisher(integer(req.params.id, "game_id"), integer(req.params.publisherId, "publisher_id"));
-    if (!deleted) return notFound(res, "Game publisher not found");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const publisherId = Number(req.params.publisherId);
+    if (!validId(publisherId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const deleted = await gamesRepository.removeGamePublisher(gameId, publisherId);
+    if (!deleted) {
+      return res.status(404).json({ message: "Game publisher not found" });
+    }
     res.status(204).send();
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function addGameImage(req, res) {
   try {
-    const { image_path, alt_text, display_order, is_cover = false } = req.body ?? {};
-    if (typeof is_cover !== "boolean") badRequest("is_cover must be a boolean");
-    const image = await gamesRepository.addGameImage(integer(req.params.id, "game_id"), {
-      image_path: requiredText(image_path, "image_path"),
-      alt_text: requiredText(alt_text, "alt_text", 255),
-      display_order: integer(display_order, "display_order", 0),
-      is_cover
-    });
-    if (!image) return notFound(res, "Game not found");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const { image_path: imagePath, alt_text: altText, display_order: displayOrder, is_cover: isCover = false } = req.body || {};
+
+    if (typeof imagePath !== "string" || imagePath.trim() === "") {
+      return res.status(400).json({ message: "Invalid image path" });
+    }
+    if (typeof altText !== "string" || altText.trim() === "" || altText.trim().length > 255) {
+      return res.status(400).json({ message: "Invalid alt text" });
+    }
+    const order = Number(displayOrder);
+    if ((typeof displayOrder !== "number" && typeof displayOrder !== "string") || String(displayOrder).trim() === "" || !Number.isInteger(order) || order < 0 || order > 2147483647) {
+      return res.status(400).json({ message: "Invalid display order" });
+    }
+    if (typeof isCover !== "boolean") {
+      return res.status(400).json({ message: "Invalid cover value" });
+    }
+    const image = await gamesRepository.addGameImage(
+      gameId, imagePath.trim(), altText.trim(), order, isCover
+    );
+    if (!image) {
+      return res.status(404).json({ message: "Game not found" });
+    }
     res.status(201).json(image);
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function removeGameImage(req, res) {
   try {
-    const deleted = await gamesRepository.removeGameImage(integer(req.params.id, "game_id"), integer(req.params.imageId, "image_id"));
-    if (!deleted) return notFound(res, "Game image not found");
+    const gameId = Number(req.params.id);
+    if (!validId(gameId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const imageId = Number(req.params.imageId);
+    if (!validId(imageId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    const deleted = await gamesRepository.removeGameImage(gameId, imageId);
+    if (!deleted) {
+      return res.status(404).json({ message: "Game image not found" });
+    }
     res.status(204).send();
   } catch (error) {
-    sendError(res, error);
+    console.log(error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({ message: "Record already exists" });
+    }
+    if (error.code === "23503") {
+      return res.status(409).json({ message: "Related record missing or still in use" });
+    }
+    if (["23502", "23514", "22P02", "22001", "22003", "22007", "22008"].includes(error.code)) {
+      return res.status(400).json({ message: "Invalid data" });
+    }
+
+    res.status(500).json({ message: "Internal server error" });
   }
 }

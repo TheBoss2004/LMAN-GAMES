@@ -55,3 +55,16 @@ The SQL was checked against the supplied database dump (schema dated
 The automated tests use mocked game data and database responses. These
 are local prototype routes, without authentication/authorization yet.
 Do not expose them on a public server before adding admin access controls.
+
+## Code style for the group
+
+Repository functions use individual parameters, parameterized SQL blocks and
+explicit results (rows or rowCount). Controllers read request values, check
+them with simple if statements, call the repository and return the HTTP
+status. The small shared validation file only checks IDs, prices and dates.
+
+Transactions remain where several database writes must succeed together:
+creating a product with inventory, deleting a product with its own rates
+and inventory, and replacing a cover image. BEGIN starts the transaction,
+COMMIT saves it, ROLLBACK cancels it if something fails, and release returns
+the connection to the pool. Tests are separate from the application code.

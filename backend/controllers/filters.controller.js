@@ -1,137 +1,200 @@
 import * as filtersRepository from "../repositories/filters.repository.js";
 
-const sorts = ["name-asc", "name-desc", "price-asc", "price-desc"];
-
-function invalid(message) {
-  const error = new Error(message);
-  error.status = 400;
-  throw error;
+// Kontroller prisintervallet, inden vi søger i databasen.
+function validPriceRange(minPrice, maxPrice) {
+  return Number.isFinite(minPrice) && minPrice >= 0 && minPrice <= maxPrice
+    && (Number.isFinite(maxPrice) || maxPrice === Infinity);
 }
 
-function readOrder(order) {
-  if (order !== "asc" && order !== "desc") invalid("Order must be asc or desc");
-  return order;
-}
-
-function readRentalDays(value = "7") {
-  if (!["7", "14", "28"].includes(String(value)) || Array.isArray(value)) {
-    invalid("Rental days must be 7, 14 or 28");
+// Query-parametre kan være kommaseparerede eller gentaget.
+function readList(value) {
+  const list = [];
+  if (value === undefined) {
+    return list;
   }
-  return Number(value);
-}
-
-function priceRange(min = "0", max) {
-  const parse = (value) => {
-    if (typeof value !== "string" || value.trim() === "") invalid("Invalid price range");
-    const number = Number(value);
-    if (!Number.isFinite(number) || number < 0) invalid("Invalid price range");
-    return number;
-  };
-  const lower = parse(min);
-  const upper = max === undefined ? Infinity : parse(max);
-  if (lower > upper) invalid("Invalid price range");
-  return [lower, upper];
-}
-
-function list(value) {
-  if (value === undefined) return [];
-  const values = Array.isArray(value) ? value : [value];
-  if (values.some(item => typeof item !== "string")) invalid("Invalid filter list");
-  return [...new Set(values.flatMap(item => item.split(",")).map(item => item.trim()).filter(Boolean))];
-}
-
-function handleError(res, error) {
-  if (error.status === 400) return res.status(400).json({ message: error.message });
-  console.error(error);
-  return res.status(500).json({ message: "Internal server error" });
+  let values = value;
+  if (!Array.isArray(values)) {
+    values = [values];
+  }
+  for (const item of values) {
+    if (typeof item !== "string") {
+      return null;
+    }
+    const names = item.split(",");
+    for (const name of names) {
+      const trimmed = name.trim();
+      if (trimmed !== "" && !list.includes(trimmed)) {
+        list.push(trimmed);
+      }
+    }
+  }
+  return list;
 }
 
 export async function searchGames(req, res) {
   try {
-    res.status(200).json(await filtersRepository.searchGames(req.params.search));
+    const search = req.params.search;
+    const games = await filtersRepository.searchGames(search);
+
+    res.status(200).json(games);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function filterGamesByPlatform(req, res) {
   try {
-    res.status(200).json(await filtersRepository.filterGamesByPlatform(req.params.platform));
+    const platform = req.params.platform;
+    const games = await filtersRepository.filterGamesByPlatform(platform);
+
+    res.status(200).json(games);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function filterGamesByGenre(req, res) {
   try {
-    res.status(200).json(await filtersRepository.filterGamesByGenre(req.params.genre));
+    const genre = req.params.genre;
+    const games = await filtersRepository.filterGamesByGenre(genre);
+
+    res.status(200).json(games);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function sortGamesByName(req, res) {
   try {
-    res.status(200).json(await filtersRepository.sortGamesByName(readOrder(req.params.order)));
+    const order = req.params.order;
+    if (order !== "asc" && order !== "desc") {
+      return res.status(400).json({ message: "Order must be asc or desc" });
+    }
+    const games = await filtersRepository.sortGamesByName(order);
+
+    res.status(200).json(games);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function filterProductsByPrice(req, res) {
   try {
-    const [min, max] = priceRange(req.params.minPrice, req.params.maxPrice);
-    res.status(200).json(await filtersRepository.filterProductsByPrice(min, max));
+    const minPrice = Number(req.params.minPrice);
+    const maxPrice = Number(req.params.maxPrice);
+    if (req.params.minPrice.trim() === "" || req.params.maxPrice.trim() === ""
+        || !validPriceRange(minPrice, maxPrice) || !Number.isFinite(maxPrice)) {
+      return res.status(400).json({ message: "Invalid price range" });
+    }
+    const products = await filtersRepository.filterProductsByPrice(minPrice, maxPrice);
+
+    res.status(200).json(products);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function filterProductsByRentalPrice(req, res) {
   try {
-    const [min, max] = priceRange(req.params.minPrice, req.params.maxPrice);
-    res.status(200).json(await filtersRepository.filterProductsByRentalPrice(min, max, readRentalDays(req.query.rentalDays)));
+    const minPrice = Number(req.params.minPrice);
+    const maxPrice = Number(req.params.maxPrice);
+    const rentalDays = Number(req.query.rentalDays ?? 7);
+    if (req.params.minPrice.trim() === "" || req.params.maxPrice.trim() === ""
+        || !validPriceRange(minPrice, maxPrice) || !Number.isFinite(maxPrice)) {
+      return res.status(400).json({ message: "Invalid price range" });
+    }
+    if (Array.isArray(req.query.rentalDays) || ![7, 14, 28].includes(rentalDays)) {
+      return res.status(400).json({ message: "Rental days must be 7, 14 or 28" });
+    }
+    const products = await filtersRepository.filterProductsByRentalPrice(
+      minPrice, maxPrice, rentalDays
+    );
+
+    res.status(200).json(products);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function sortProductsByPrice(req, res) {
   try {
-    res.status(200).json(await filtersRepository.sortProductsByPrice(readOrder(req.params.order)));
+    const order = req.params.order;
+    if (order !== "asc" && order !== "desc") {
+      return res.status(400).json({ message: "Order must be asc or desc" });
+    }
+    const products = await filtersRepository.sortProductsByPrice(order);
+
+    res.status(200).json(products);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
 export async function sortProductsByRentalPrice(req, res) {
   try {
-    res.status(200).json(await filtersRepository.sortProductsByRentalPrice(readOrder(req.params.order), readRentalDays(req.query.rentalDays)));
+    const order = req.params.order;
+    const rentalDays = Number(req.query.rentalDays ?? 7);
+    if (order !== "asc" && order !== "desc") {
+      return res.status(400).json({ message: "Order must be asc or desc" });
+    }
+    if (Array.isArray(req.query.rentalDays) || ![7, 14, 28].includes(rentalDays)) {
+      return res.status(400).json({ message: "Rental days must be 7, 14 or 28" });
+    }
+    const products = await filtersRepository.sortProductsByRentalPrice(order, rentalDays);
+
+    res.status(200).json(products);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
-// Kombiner søgning, platform, genre, pris og sortering i ét kald.
+// Samlet filtrering: læs query-parametre, tjek dem og kald repository.
 export async function filterGames(req, res) {
   try {
-    const { mode = "buy", sort = "name-asc", search = "" } = req.query;
-    if (!["buy", "rent"].includes(mode)) invalid("Mode must be buy or rent");
-    if (!sorts.includes(sort)) invalid("Invalid sort option");
-    if (typeof search !== "string") invalid("Invalid search");
-    const [minPrice, maxPrice] = priceRange(req.query.minPrice, req.query.maxPrice);
-    const filters = {
-      mode,
-      sort,
-      search: search.trim(),
-      rentalDays: readRentalDays(req.query.rentalDays),
-      genres: list(req.query.genres),
-      platforms: list(req.query.platforms),
-      minPrice,
-      maxPrice
-    };
-    res.status(200).json(await filtersRepository.filterGames(filters));
+    const search = req.query.search ?? "";
+    const mode = req.query.mode ?? "buy";
+    const sort = req.query.sort ?? "name-asc";
+    const rentalDays = Number(req.query.rentalDays ?? 7);
+    const minPrice = Number(req.query.minPrice ?? 0);
+    const maxPrice = Number(req.query.maxPrice ?? Infinity);
+    const genres = readList(req.query.genres);
+    const platforms = readList(req.query.platforms);
+
+    if (typeof search !== "string" || genres === null || platforms === null) {
+      return res.status(400).json({ message: "Invalid search or filters" });
+    }
+    if (mode !== "buy" && mode !== "rent") {
+      return res.status(400).json({ message: "Mode must be buy or rent" });
+    }
+    if (!["name-asc", "name-desc", "price-asc", "price-desc"].includes(sort)) {
+      return res.status(400).json({ message: "Invalid sort option" });
+    }
+    if (Array.isArray(req.query.rentalDays) || ![7, 14, 28].includes(rentalDays)) {
+      return res.status(400).json({ message: "Rental days must be 7, 14 or 28" });
+    }
+    if (
+      (req.query.minPrice !== undefined && (typeof req.query.minPrice !== "string" || req.query.minPrice.trim() === "")) ||
+      (req.query.maxPrice !== undefined && (typeof req.query.maxPrice !== "string" || req.query.maxPrice.trim() === "" || !Number.isFinite(maxPrice))) ||
+      !validPriceRange(minPrice, maxPrice)
+    ) {
+      return res.status(400).json({ message: "Invalid price range" });
+    }
+
+    const games = await filtersRepository.filterGames(
+      search.trim(), genres, platforms, mode, rentalDays, minPrice, maxPrice, sort
+    );
+
+    res.status(200).json(games);
   } catch (error) {
-    handleError(res, error);
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
