@@ -148,3 +148,24 @@ test("all registered Games and Products routes reference actual handlers", () =>
     for (const match of matches) assert.equal(typeof controller[match[2]], "function");
   }
 });
+
+test("product prices can be numeric strings but booleans and excess precision are rejected", async () => {
+  reset(sql => ({ rows: sql.startsWith("INSERT INTO game_products") ? [{ product_id: 162 }] : [], rowCount: 1 }));
+  const res = response();
+  await products.createProduct({ body: { ...productBody, price: "12.50" } }, res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(calls[1].values[4], 12.5);
+
+  for (const body of [
+    { ...productBody, price: 12.345 },
+    { ...productBody, price: true },
+    { ...productBody, game_id: true },
+    { ...productBody, platform_id: [49] }
+  ]) {
+    reset(() => { throw Error("Unexpected query"); });
+    const invalid = response();
+    await products.createProduct({ body }, invalid);
+    assert.equal(invalid.statusCode, 400);
+    assert.equal(calls.length, 0);
+  }
+});

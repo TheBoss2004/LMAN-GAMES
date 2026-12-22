@@ -26,7 +26,10 @@ export async function filterGamesByGenre(genre) {
 }
 
 function sortByName(games, order) {
-  const direction = order === "desc" ? -1 : 1;
+  let direction = 1;
+  if (order === "desc") {
+    direction = -1;
+  }
   return games.sort((a, b) => direction * a.title.localeCompare(b.title));
 }
 
@@ -49,7 +52,10 @@ function filterByPrice(products, field, minPrice, maxPrice) {
 }
 
 function sortByPrice(items, field, order) {
-  const direction = order === "desc" ? -1 : 1;
+  let direction = 1;
+  if (order === "desc") {
+    direction = -1;
+  }
   return items.sort((a, b) => direction * (Number(a[field]) - Number(b[field])));
 }
 
@@ -70,7 +76,9 @@ export async function filterProductsByRentalPrice(minPrice, maxPrice, rentalDays
 }
 
 export async function sortProductsByPrice(order) {
-  return sortByPrice(filterByPrice(await getAllProducts(), "purchase_price", 0, Infinity), "purchase_price", order);
+  const products = await getAllProducts();
+  const pricedProducts = filterByPrice(products, "purchase_price", 0, Infinity);
+  return sortByPrice(pricedProducts, "purchase_price", order);
 }
 
 export async function sortProductsByRentalPrice(order, rentalDays) {
@@ -78,59 +86,62 @@ export async function sortProductsByRentalPrice(order, rentalDays) {
   return sortByPrice(await getRentalProducts(field), field, order);
 }
 
-export async function filterGames(filters) {
+export async function filterGames(search, genres, platforms, mode, rentalDays, minPrice, maxPrice, sort) {
   let games = await getAllGames();
-  const renting = filters.mode === "rent";
-  const field = renting ? rentalPriceField(filters.rentalDays) : "purchase_price";
-  let products = renting ? await getRentalProducts(field) : await getAllProducts();
+  let products = await getAllProducts();
+  let field = "purchase_price";
 
-  if (filters.search) {
-    games = games.filter(game => game.title.toLowerCase().includes(filters.search.toLowerCase()));
+  if (mode === "rent") {
+    field = rentalPriceField(rentalDays);
+  }
+
+  if (search) {
+    games = games.filter(game => game.title.toLowerCase().includes(search.toLowerCase()));
   }
 
   // Filter by genre
-  if (filters.genres.length > 0) {
+  if (genres.length > 0) {
     games = games.filter(game =>
-      (game.genres ?? []).some(genre => filters.genres.includes(genre))
+      (game.genres ?? []).some(genre => genres.includes(genre))
     );
   }
 
   // Filter by platform
-  if (filters.platforms.length > 0) {
+  if (platforms.length > 0) {
     products = products.filter(product =>
-      filters.platforms.includes(product.platform)
+      platforms.includes(product.platform)
     );
   }
 
-  products = filterByPrice(products, field, filters.minPrice, filters.maxPrice);
-  products = products.map(product => ({
-    ...product,
-    display_price: Number(product[field])
-  }));
+  products = filterByPrice(products, field, minPrice, maxPrice);
+  // Add the selected purchase or rental price to each product.
+  for (const product of products) {
+    product.display_price = Number(product[field]);
+  }
 
-  // Connect matching products to games
-  games = games.map(game => ({
-    ...game,
-    products: products.filter(product =>
-      product.game_id === game.game_id
-    )
-  }));
+  // Connect matching products to each game.
+  for (const game of games) {
+    game.products = products.filter(product => product.game_id === game.game_id);
+  }
 
-  // Remove games without matching products
+  // Remove games without matching products.
   games = games.filter(game => game.products.length > 0);
 
-  // Find the lowest matching price for each game
-  games = games.map(game => ({
-    ...game,
-    display_price: Math.min(
-      ...game.products.map(product => product.display_price)
-    )
-  }));
+  // Find the lowest matching price for each game.
+  for (const game of games) {
+    let lowestPrice = game.products[0].display_price;
+    for (const product of game.products) {
+      if (product.display_price < lowestPrice) {
+        lowestPrice = product.display_price;
+      }
+    }
+    game.display_price = lowestPrice;
+  }
 
-  if (filters.sort === "name-asc") return sortByName(games, "asc");
-  if (filters.sort === "name-desc") return sortByName(games, "desc");
-  if (filters.sort === "price-asc") return sortByPrice(games, "display_price", "asc");
-  if (filters.sort === "price-desc") return sortByPrice(games, "display_price", "desc");
+  if (sort === "name-asc") return sortByName(games, "asc");
+  if (sort === "name-desc") return sortByName(games, "desc");
+  if (sort === "price-asc") return sortByPrice(games, "display_price", "asc");
+  if (sort === "price-desc") return sortByPrice(games, "display_price", "desc");
 
   return games;
 }
