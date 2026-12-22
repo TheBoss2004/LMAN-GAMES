@@ -134,6 +134,11 @@ export async function deleteProduct(req, res) {
     if (!validId(id)) {
       return res.status(400).json({ message: "Invalid ID" });
     }
+    const inUse = await productsRepository.isProductInUse(id);
+    if (inUse) {
+      return res.status(409).json({ message: "Product is still in use" });
+    }
+
     const deleted = await productsRepository.deleteProduct(id);
     if (!deleted) {
       return res.status(404).json({ message: "Product not found" });

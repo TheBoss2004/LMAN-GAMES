@@ -159,28 +159,23 @@ export async function getProductsByGameId(gameId) {
   return result.rows;
 }
 
-// A new product and its initial inventory row must be created together.
+// Opret produktet og derefter en lagerpost til produktet.
 export async function createProduct(gameId, platformId, sku, edition, price) {
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await client.query(`
-      INSERT INTO game_products (game_id, platform_id, sku, edition, price)
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING *
-    `, [gameId, platformId, sku, edition, price]);
+  const result = await db.query(`
+    INSERT INTO game_products (game_id, platform_id, sku, edition, price)
+    VALUES ($1, $2, $3, $4, $5)
+    RETURNING *
+  `, [gameId, platformId, sku, edition, price]);
 
-    // Database generates product_id; use it for the inventory row.
-    const product = result.rows[0];
-    await client.query("INSERT INTO inventory (product_id) VALUES ($1)", [product.product_id]);
-    await client.query("COMMIT");
-    return product;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  const product = result.rows[0];
+
+  // Brug det product_id, databasen lige har oprettet.
+  await db.query(`
+    INSERT INTO inventory (product_id)
+    VALUES ($1)
+  `, [product.product_id]);
+
+  return product;
 }
 
 export async function updateProduct(id, gameId, platformId, sku, edition, price) {
@@ -194,28 +189,50 @@ export async function updateProduct(id, gameId, platformId, sku, edition, price)
   return result.rows[0];
 }
 
-// Delete owned price/stock records atomically. Do not delete copies, carts
-// or order history; their foreign keys prevent this deletion and roll it back.
+// Tjek om produktet stadig bruges, inden vi sletter det.
+export async function isProductInUse(id) {
+  const carts = await db.query(`
+    SELECT product_id
+    FROM cart_items
+    WHERE product_id = $1
+    LIMIT 1
+  `, [id]);
+
+  const sales = await db.query(`
+    SELECT product_id
+    FROM sale_items
+    WHERE product_id = $1
+    LIMIT 1
+  `, [id]);
+
+  const copies = await db.query(`
+    SELECT product_id
+    FROM game_copies
+    WHERE product_id = $1
+    LIMIT 1
+  `, [id]);
+
+  return carts.rowCount > 0 || sales.rowCount > 0 || copies.rowCount > 0;
+}
+
+// Slet produktets lejepriser og lagerpost før produktet.
 export async function deleteProduct(id) {
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
-    const product = await client.query("SELECT product_id FROM game_products WHERE product_id = $1 FOR UPDATE", [id]);
-    if (product.rowCount === 0) {
-      await client.query("ROLLBACK");
-      return 0;
-    }
-    await client.query("DELETE FROM rental_rates WHERE product_id = $1", [id]);
-    await client.query("DELETE FROM inventory WHERE product_id = $1", [id]);
-    const result = await client.query("DELETE FROM game_products WHERE product_id = $1", [id]);
-    await client.query("COMMIT");
-    return result.rowCount;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  await db.query(`
+    DELETE FROM rental_rates
+    WHERE product_id = $1
+  `, [id]);
+
+  await db.query(`
+    DELETE FROM inventory
+    WHERE product_id = $1
+  `, [id]);
+
+  const result = await db.query(`
+    DELETE FROM game_products
+    WHERE product_id = $1
+  `, [id]);
+
+  return result.rowCount;
 }
 
 export async function getRentalRates(productId) {
