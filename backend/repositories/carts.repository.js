@@ -35,27 +35,32 @@ export async function createCart(customerId) {
 export async function getCartItems(cartId) {
   const result = await db.query(`
     SELECT
-      ci.*,
-      gp.game_id,
-      g.title,
-      p.name AS platform,
-      gp.price AS purchase_price,
-      rr.price AS rental_price,
+      cart_items.*,
+      game_products.game_id,
+      games.title,
+      platforms.name AS platform,
+      game_products.price AS purchase_price,
+      rental_rates.price AS rental_price,
       (
-        SELECT gi.image_path
-        FROM game_images gi
-        WHERE gi.game_id = gp.game_id AND gi.is_cover = true
-        ORDER BY gi.display_order
+        SELECT game_images.image_path
+        FROM game_images
+        WHERE game_images.game_id = game_products.game_id
+        AND game_images.is_cover = true
+        ORDER BY game_images.display_order
         LIMIT 1
       ) AS cover_image
-    FROM cart_items ci
-    JOIN game_products gp ON ci.product_id = gp.product_id
-    JOIN games g ON gp.game_id = g.game_id
-    JOIN platforms p ON gp.platform_id = p.platform_id
-    LEFT JOIN rental_rates rr ON ci.product_id = rr.product_id
-      AND ci.duration_days = rr.duration_days
-    WHERE ci.cart_id = $1
-    ORDER BY ci.cart_item_id
+    FROM cart_items
+    JOIN game_products
+      ON cart_items.product_id = game_products.product_id
+    JOIN games
+      ON game_products.game_id = games.game_id
+    JOIN platforms
+      ON game_products.platform_id = platforms.platform_id
+    LEFT JOIN rental_rates
+      ON cart_items.product_id = rental_rates.product_id
+      AND cart_items.duration_days = rental_rates.duration_days
+    WHERE cart_items.cart_id = $1
+    ORDER BY cart_items.cart_item_id
   `, [cartId]);
 
   return result.rows;

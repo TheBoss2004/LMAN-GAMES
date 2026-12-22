@@ -3,31 +3,31 @@ import db from "../db.js";
 export async function getAllGames() {
   const result = await db.query(`
     SELECT
-      g.game_id,
-      g.title,
-      g.description,
-      CAST(g.release_date AS text) AS release_date,
-      g.age_rating_id,
-      gi.image_path AS cover_image,
-      ARRAY_AGG(DISTINCT p.name) AS platforms,
-      ARRAY_AGG(DISTINCT ge.name) AS genres,
-      ar.label AS age_rating
-    FROM games g
-    LEFT JOIN game_images gi
-      ON g.game_id = gi.game_id
-      AND gi.is_cover = true
-    LEFT JOIN game_products gp
-      ON g.game_id = gp.game_id
-    LEFT JOIN platforms p
-      ON gp.platform_id = p.platform_id
-    LEFT JOIN game_genres gg
-      ON g.game_id = gg.game_id
-    LEFT JOIN genres ge
-      ON gg.genre_id = ge.genre_id
-    LEFT JOIN age_ratings ar
-      ON g.age_rating_id = ar.age_rating_id
-    GROUP BY g.game_id, gi.image_path, ar.label
-    ORDER BY g.title ASC
+      games.game_id,
+      games.title,
+      games.description,
+      CAST(games.release_date AS text) AS release_date,
+      games.age_rating_id,
+      game_images.image_path AS cover_image,
+      ARRAY_AGG(DISTINCT platforms.name) AS platforms,
+      ARRAY_AGG(DISTINCT genres.name) AS genres,
+      age_ratings.label AS age_rating
+    FROM games
+    LEFT JOIN game_images
+      ON games.game_id = game_images.game_id
+      AND game_images.is_cover = true
+    LEFT JOIN game_products
+      ON games.game_id = game_products.game_id
+    LEFT JOIN platforms
+      ON game_products.platform_id = platforms.platform_id
+    LEFT JOIN game_genres
+      ON games.game_id = game_genres.game_id
+    LEFT JOIN genres
+      ON game_genres.genre_id = genres.genre_id
+    LEFT JOIN age_ratings
+      ON games.age_rating_id = age_ratings.age_rating_id
+    GROUP BY games.game_id, game_images.image_path, age_ratings.label
+    ORDER BY games.title ASC
   `);
 
   return result.rows;
@@ -57,11 +57,11 @@ export async function getGameImages(gameId) {
 
 export async function getGameDevelopers(gameId) {
   const result = await db.query(`
-    SELECT d.developer_id, d.name
-    FROM developers d
-    JOIN game_developers gd
-      ON d.developer_id = gd.developer_id
-    WHERE gd.game_id = $1
+    SELECT developers.developer_id, developers.name
+    FROM developers
+    JOIN game_developers
+      ON developers.developer_id = game_developers.developer_id
+    WHERE game_developers.game_id = $1
   `, [gameId]);
 
   return result.rows;
@@ -69,11 +69,11 @@ export async function getGameDevelopers(gameId) {
 
 export async function getGamePublishers(gameId) {
   const result = await db.query(`
-    SELECT p.publisher_id, p.name
-    FROM publishers p
-    JOIN game_publishers gp
-      ON p.publisher_id = gp.publisher_id
-    WHERE gp.game_id = $1
+    SELECT publishers.publisher_id, publishers.name
+    FROM publishers
+    JOIN game_publishers
+      ON publishers.publisher_id = game_publishers.publisher_id
+    WHERE game_publishers.game_id = $1
   `, [gameId]);
 
   return result.rows;

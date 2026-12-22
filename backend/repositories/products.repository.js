@@ -5,52 +5,52 @@ import db from "../db.js";
 export async function getAllProducts() {
   const result = await db.query(`
     SELECT
-      gp.product_id,
-      gp.game_id,
-      gp.platform_id,
-      g.title,
-      p.name AS platform,
-      gp.sku,
-      gp.edition,
-      gp.price AS purchase_price,
-      i.quantity AS purchase_stock,
+      game_products.product_id,
+      game_products.game_id,
+      game_products.platform_id,
+      games.title,
+      platforms.name AS platform,
+      game_products.sku,
+      game_products.edition,
+      game_products.price AS purchase_price,
+      inventory.quantity AS purchase_stock,
 
       (
         SELECT COUNT(*)
-        FROM game_copies gc
-        WHERE gc.product_id = gp.product_id
-        AND gc.status = 'Available'
+        FROM game_copies
+        WHERE game_copies.product_id = game_products.product_id
+        AND game_copies.status = 'Available'
       ) AS available_rentals,
 
       (
-        SELECT rr.price
-        FROM rental_rates rr
-        WHERE rr.product_id = gp.product_id
-        AND rr.duration_days = 7
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 7
       ) AS rental_price_7,
 
       (
-        SELECT rr.price
-        FROM rental_rates rr
-        WHERE rr.product_id = gp.product_id
-        AND rr.duration_days = 14
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 14
       ) AS rental_price_14,
 
       (
-        SELECT rr.price
-        FROM rental_rates rr
-        WHERE rr.product_id = gp.product_id
-        AND rr.duration_days = 28
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 28
       ) AS rental_price_28
 
-    FROM game_products gp
-    JOIN games g
-      ON gp.game_id = g.game_id
-    JOIN platforms p
-      ON gp.platform_id = p.platform_id
-    LEFT JOIN inventory i
-      ON gp.product_id = i.product_id
-    ORDER BY g.title ASC, p.name ASC
+    FROM game_products
+    JOIN games
+      ON game_products.game_id = games.game_id
+    JOIN platforms
+      ON game_products.platform_id = platforms.platform_id
+    LEFT JOIN inventory
+      ON game_products.product_id = inventory.product_id
+    ORDER BY games.title ASC, platforms.name ASC
   `);
 
   return result.rows;
@@ -59,53 +59,53 @@ export async function getAllProducts() {
 export async function getProductById(productId) {
   const result = await db.query(`
     SELECT
-      gp.product_id,
-      gp.game_id,
-      gp.platform_id,
-      g.title,
-      p.name AS platform,
-      gp.sku,
-      gp.edition,
-      gp.price AS purchase_price,
-      i.quantity AS purchase_stock,
+      game_products.product_id,
+      game_products.game_id,
+      game_products.platform_id,
+      games.title,
+      platforms.name AS platform,
+      game_products.sku,
+      game_products.edition,
+      game_products.price AS purchase_price,
+      inventory.quantity AS purchase_stock,
 
       (
         SELECT COUNT(*)
-        FROM game_copies gc
-        WHERE gc.product_id = gp.product_id
-        AND gc.status = 'Available'
+        FROM game_copies
+        WHERE game_copies.product_id = game_products.product_id
+        AND game_copies.status = 'Available'
       ) AS available_rentals,
 
       (
-        SELECT rr.price
-        FROM rental_rates rr
-        WHERE rr.product_id = gp.product_id
-        AND rr.duration_days = 7
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 7
       ) AS rental_price_7,
 
       (
-        SELECT rr.price
-        FROM rental_rates rr
-        WHERE rr.product_id = gp.product_id
-        AND rr.duration_days = 14
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 14
       ) AS rental_price_14,
 
       (
-        SELECT rr.price
-        FROM rental_rates rr
-        WHERE rr.product_id = gp.product_id
-        AND rr.duration_days = 28
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 28
       ) AS rental_price_28
 
-    FROM game_products gp
-    JOIN games g
-      ON gp.game_id = g.game_id
-    JOIN platforms p
-      ON gp.platform_id = p.platform_id
-    LEFT JOIN inventory i
-      ON gp.product_id = i.product_id
-    WHERE gp.product_id = $1
-    ORDER BY g.title ASC, p.name ASC
+    FROM game_products
+    JOIN games
+      ON game_products.game_id = games.game_id
+    JOIN platforms
+      ON game_products.platform_id = platforms.platform_id
+    LEFT JOIN inventory
+      ON game_products.product_id = inventory.product_id
+    WHERE game_products.product_id = $1
+    ORDER BY games.title ASC, platforms.name ASC
   `, [productId]);
 
   return result.rows[0];
@@ -115,45 +115,50 @@ export async function getProductById(productId) {
 export async function getProductsByGameId(gameId) {
   const result = await db.query(`
     SELECT
-      gp.product_id,
-      gp.game_id,
-      p.name AS platform,
-      gp.price AS purchase_price,
-      i.quantity AS purchase_stock,
+      game_products.product_id,
+      game_products.game_id,
+      platforms.name AS platform,
+      game_products.price AS purchase_price,
+      inventory.quantity AS purchase_stock,
 
       (
         SELECT COUNT(*)
-        FROM game_copies gc
-        WHERE gc.product_id = gp.product_id
-        AND gc.status = 'Available'
+        FROM game_copies
+        WHERE game_copies.product_id = game_products.product_id
+        AND game_copies.status = 'Available'
       ) AS available_rentals,
 
-      r7.price AS rental_price_7,
-      r14.price AS rental_price_14,
-      r28.price AS rental_price_28
+      (
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 7
+      ) AS rental_price_7,
 
-    FROM game_products gp
+      (
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 14
+      ) AS rental_price_14,
 
-    JOIN platforms p
-      ON gp.platform_id = p.platform_id
+      (
+        SELECT rental_rates.price
+        FROM rental_rates
+        WHERE rental_rates.product_id = game_products.product_id
+        AND rental_rates.duration_days = 28
+      ) AS rental_price_28
 
-    LEFT JOIN inventory i
-      ON gp.product_id = i.product_id
+    FROM game_products
 
-    LEFT JOIN rental_rates r7
-      ON gp.product_id = r7.product_id
-      AND r7.duration_days = 7
+    JOIN platforms
+      ON game_products.platform_id = platforms.platform_id
 
-    LEFT JOIN rental_rates r14
-      ON gp.product_id = r14.product_id
-      AND r14.duration_days = 14
+    LEFT JOIN inventory
+      ON game_products.product_id = inventory.product_id
 
-    LEFT JOIN rental_rates r28
-      ON gp.product_id = r28.product_id
-      AND r28.duration_days = 28
-
-    WHERE gp.game_id = $1
-    ORDER BY p.name ASC
+    WHERE game_products.game_id = $1
+    ORDER BY platforms.name ASC
   `, [gameId]);
 
   return result.rows;
