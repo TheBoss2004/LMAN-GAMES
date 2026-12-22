@@ -1,11 +1,11 @@
-// Ruter for udgivere (tabellen publishers).
+// Ruter for udgivere.
 import express from "express";
 import * as publishersController from "../controllers/publishers.controller.js";
 
 export const publishersRouter = express.Router();
 
-// GET / -> getAllPublishers
-// GET /:id -> getPublisherById
-// POST / -> createPublisher
-// PUT /:id -> updatePublisher
-// DELETE /:id -> deletePublisher
+publishersRouter.get("/", publishersController.getAllPublishers);
+publishersRouter.get("/:id", publishersController.getPublisherById);
+publishersRouter.post("/", publishersController.createPublisher);
+publishersRouter.put("/:id", publishersController.updatePublisher);
+publishersRouter.delete("/:id", publishersController.deletePublisher);
