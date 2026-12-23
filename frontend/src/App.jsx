@@ -34,6 +34,7 @@ import ZeroTwo_Customers from "./components/adminDashboard/ZeroTwo_customers.jsx
 import ZeroThree_Requests from "./components/adminDashboard/ZeroThree_requests.jsx";
 import ActionCentre from "./components/adminDashboard/actionCentre.jsx";
 import ProfileStats from "./components/Profile/ProfileStats.jsx";
+import RentedGameCard from "./components/Profile/RentedGameCard.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -85,9 +86,10 @@ function App() {
         <ActionCentre onClose={() => console.log("Overlay closed")} />
       </section>
 
-      <section className="">
+      <section className="flex flex-col gap-5">
         <h1 className="xxl_title">My profile - Components</h1>
         <ProfileStats onClose={() => console.log("Overlay closed")} />
+        <RentedGameCard onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
