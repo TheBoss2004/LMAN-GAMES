@@ -34,7 +34,11 @@ export default function ProfileStats({ onClose }) {
         <p className="l_title text-white">02</p>
         <p className="s_font text-white">Returned games</p>
       </div>
-      <div>Test</div>
+      <div className="border-l-2 px-10 place-content-center my-auto">
+        <button className="text-white place-content-center w-full bg-controls-bg p-3 rounded-xl">
+          Review requests
+        </button>
+      </div>
     </section>
   );
 }
