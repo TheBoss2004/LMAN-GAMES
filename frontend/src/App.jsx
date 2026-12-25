@@ -35,6 +35,7 @@ import ZeroThree_Requests from "./components/adminDashboard/ZeroThree_requests.j
 import ActionCentre from "./components/adminDashboard/actionCentre.jsx";
 import ProfileStats from "./components/Profile/ProfileStats.jsx";
 import RentedGameCard from "./components/Profile/RentedGameCard.jsx";
+import OutstandingFines from "./components/Profile/OustandingFines.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -90,6 +91,7 @@ function App() {
         <h1 className="xxl_title">My profile - Components</h1>
         <ProfileStats onClose={() => console.log("Overlay closed")} />
         <RentedGameCard onClose={() => console.log("Overlay closed")} />
+        <OutstandingFines onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">
