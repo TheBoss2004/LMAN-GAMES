@@ -36,6 +36,7 @@ import ActionCentre from "./components/adminDashboard/actionCentre.jsx";
 import ProfileStats from "./components/Profile/ProfileStats.jsx";
 import RentedGameCard from "./components/Profile/RentedGameCard.jsx";
 import OutstandingFines from "./components/Profile/OustandingFines.jsx";
+import OrderHistory from "./components/Profile/OrderHistory.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -92,6 +93,7 @@ function App() {
         <ProfileStats onClose={() => console.log("Overlay closed")} />
         <RentedGameCard onClose={() => console.log("Overlay closed")} />
         <OutstandingFines onClose={() => console.log("Overlay closed")} />
+        <OrderHistory onClose={() => console.log("Overlay closed")} />
       </section>
 
       <section id="center">

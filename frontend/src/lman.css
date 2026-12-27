@@ -117,11 +117,12 @@
 
 .returned_tag {
   margin-left: 20px;
-  width: 285px;
+  width: auto;
   border-radius: 500px;
   background-color: #303e22;
   padding: 15px;
   p {
+    text-align: center;
     color: #b7f45a;
     place-self: start;
     font-weight: 550;
@@ -130,11 +131,12 @@
 
 .purchased_tag {
   margin-left: 20px;
-  width: 285px;
+  width: auto;
   border-radius: 500px;
   background-color: #233749;
-  padding: 15px;
+  padding: 5px;
   p {
+    text-align: center;
     color: #93c5fd;
     place-self: start;
     font-weight: 550;
@@ -143,11 +145,12 @@
 
 .warning_tag {
   margin-left: 20px;
-  width: 285px;
+  width: auto;
   border-radius: 500px;
   background-color: #242d3c;
   padding: 15px;
   p {
+    text-align: center;
     color: #f3cf80;
     place-self: start;
     font-weight: 550;

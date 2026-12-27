@@ -4,7 +4,7 @@ function PurchasedTag() {
   return (
     <>
       <div className="purchased_tag">
-        <p> Purchased </p>
+        <p className="text-center"> Purchased </p>
       </div>
     </>
   );
