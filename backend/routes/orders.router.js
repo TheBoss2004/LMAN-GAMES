@@ -1,10 +1,13 @@
-// Ruter for ordrer (tabeller: orders, sales, sale_items, rentals, rental_items, inventory, game_copies, rental_rates, carts, cart_items).
 import express from "express";
 import * as ordersController from "../controllers/orders.controller.js";
 
 export const ordersRouter = express.Router();
 
-// GET / -> getAllOrders
-// GET /customer/:customerId -> getOrdersByCustomer
-// GET /:id -> getOrderById
-// POST / -> checkout
+// Henter alle ordrer
+ordersRouter.get("/", ordersController.getAllOrders);
+// Henter alle ordrer for en kunde
+ordersRouter.get("/customer/:customerId", ordersController.getOrdersByCustomer);
+// Henter en ordre med det der er købt og lejet
+ordersRouter.get("/:id", ordersController.getOrderById);
+// Laver kurven om til en ordre
+ordersRouter.post("/", ordersController.checkout);
