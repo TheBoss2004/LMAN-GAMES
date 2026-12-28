@@ -1,0 +1,79 @@
+{
+  "games": [
+    {
+      "id": "1",
+      "title": "Forza Horizon 5",
+      "genres": ["Open-World", "Racing"],
+      "ageRating": "PEGI 3",
+      "releaseDate": "9 November 2021",
+      "developer": "Playground Games",
+      "description": "Race through spectacular landscapes and discover an open-world driving adventure. Explore Mexico’s vibrant roads, collect incredible cars and take on new challenges at your own pace.",
+      "purchasePrice": 399,
+      "rentalOptions": [
+        { "days": 7, "price": 29 },
+        { "days": 14, "price": 49 },
+        { "days": 28, "price": 89 }
+      ],
+      "platforms": [
+        { "name": "PC", "stock": 5, "copies": 3 },
+        { "name": "Xbox One", "stock": 2, "copies": 1 },
+        { "name": "PS5", "stock": 0, "copies": 0 }
+      ],
+      "images": [
+        { "label": "Artwork", "colors": ["#f0803c", "#1d3f8f"] },
+        { "label": "Car detail", "colors": ["#1d3f8f", "#0b1530"] },
+        { "label": "Landscape", "colors": ["#7a3a2a", "#e0a458"] }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Elden Ring",
+      "genres": ["Action RPG", "Open-World"],
+      "ageRating": "PEGI 16",
+      "releaseDate": "25 February 2022",
+      "developer": "FromSoftware",
+      "description": "Journey through the Lands Between and forge your own path in a vast fantasy world.",
+      "purchasePrice": 449,
+      "rentalOptions": [
+        { "days": 7, "price": 39 },
+        { "days": 14, "price": 59 },
+        { "days": 28, "price": 99 }
+      ],
+      "platforms": [
+        { "name": "PC", "stock": 4, "copies": 2 },
+        { "name": "PS5", "stock": 6, "copies": 3 },
+        { "name": "Xbox One", "stock": 1, "copies": 0 }
+      ],
+      "images": [
+        { "label": "Artwork", "colors": ["#b8923f", "#3b3220"] },
+        { "label": "Car detail", "colors": ["#3b3220", "#14110a"] },
+        { "label": "Landscape", "colors": ["#6b5a2e", "#d9b45a"] }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Red Dead Redemption 2",
+      "genres": ["Action", "Adventure"],
+      "ageRating": "PEGI 18",
+      "releaseDate": "26 October 2018",
+      "developer": "Rockstar Games",
+      "description": "Ride across a vast American frontier and discover the story of an outlaw gang.",
+      "purchasePrice": 399,
+      "rentalOptions": [
+        { "days": 7, "price": 29 },
+        { "days": 14, "price": 49 },
+        { "days": 28, "price": 89 }
+      ],
+      "platforms": [
+        { "name": "PC", "stock": 3, "copies": 2 },
+        { "name": "PS5", "stock": 5, "copies": 2 },
+        { "name": "Xbox One", "stock": 2, "copies": 2 }
+      ],
+      "images": [
+        { "label": "Artwork", "colors": ["#c2652e", "#4a2414"] },
+        { "label": "Car detail", "colors": ["#4a2414", "#1a0d08"] },
+        { "label": "Landscape", "colors": ["#8a4a2a", "#e6b27a"] }
+      ]
+    }
+  ]
+}

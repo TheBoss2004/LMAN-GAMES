@@ -11,12 +11,40 @@ import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 import Navbar from "./components/navbar/navbar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
+import { Routes, Route, Navigate } from "react-router";
+
+import MainLayout from "./layouts/MainLayout.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import GameDetailPage from "./pages/GameDetailPage.jsx";
+import StyleTilePage from "./pages/StyleTilePage.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
 
   return (
     <>
+    <Routes>
+        {/* Alle sider herunder får Navbar og Footer fra MainLayout */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+
+          {/* Indtil Games-siden findes, sendes man videre til et spil */}
+          <Route path="/games" element={<Navigate to="/games/1" replace />} />
+          <Route path="/games/:id" element={<GameDetailPage />} />
+
+          <Route
+            path="/profile"
+            element={<h1 className="l_title">Profile - bygges senere</h1>}
+          />
+          <Route path="/style-tile" element={<StyleTilePage />} />
+
+          {/* * = alle andre adresser */}
+          <Route
+            path="*"
+            element={<h1 className="l_title">404 - siden findes ikke</h1>}
+          />
+        </Route>
+      </Routes>
       <section>
         <Navbar />
       </section>
