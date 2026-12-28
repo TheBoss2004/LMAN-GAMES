@@ -1,29 +1,42 @@
+import { Link, NavLink } from "react-router";
 import "../../lman.css";
 
 function Navbar() {
+  // NavLink fortæller selv, om linket er aktivt (isActive)
+  const linkClass = ({ isActive }) =>
+    isActive ? "text-brand-primary" : "text-white hover:text-brand-primary";
+
   return (
     <>
       <section className="flex flex-row justify-between w-full px-5 bg-nav-bg py-3">
-        <div className="place-self-start flex flex-row gap-2 w-full place-items-center">
+        {/* Logo og navn er nu et link til forsiden */}
+        <Link
+          to="/"
+          className="place-self-start flex flex-row gap-2 w-full place-items-center"
+        >
           <img src="/lman_logo.svg" alt="LMAN GAMES Logo" className="h-10" />
 
-          <p className="l_header font-weight- text-white">LMAN GAMES</p>
-        </div>
+          <p className="l_header text-white">LMAN GAMES</p>
+        </Link>
 
         <div className="flex flex-row place-self-end gap-4 w-auto mx-5 my-auto">
-          <p className="text-white hover:text-brand-primary cursor-pointer">
+          <NavLink to="/" end className={linkClass}>
             Home
-          </p>
-          <p className="text-white hover:text-brand-primary cursor-pointer">
+          </NavLink>
+          <NavLink to="/games" className={linkClass}>
             Games
-          </p>
-          <p className="text-white hover:text-brand-primary cursor-pointer">
+          </NavLink>
+          <NavLink to="/profile" className={linkClass}>
             Profile
-          </p>
+          </NavLink>
         </div>
 
         <div className="flex flex-row gap-4 w-auto bg-controls-bg rounded-full">
-          <form className="flex flex-row gap-2 w-auto ml-2">
+          {/* preventDefault: ellers genindlæser siden, når man trykker Enter */}
+          <form
+            className="flex flex-row gap-2 w-auto ml-2"
+            onSubmit={(event) => event.preventDefault()}
+          >
             <img
               className="w-5 h-5 my-auto"
               src="/search.svg"

@@ -1,4 +1,4 @@
-import arrowDown from "../../assets/icons/arrow-down.svg";
+const arrowDown = "/gray_arrow_down.svg";
 
 export default function select ({label, value, onChange, children}){
     return (
