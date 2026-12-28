@@ -1,11 +1,11 @@
 info:
   name: pay fine
   type: http
-  seq: 3
+  seq: 4
 
 http:
   method: PUT
-  url: http://localhost:3000/fines/21/pay
+  url: http://localhost:3000/fines/{{testFineId}}/pay
   auth: inherit
 
 settings:
