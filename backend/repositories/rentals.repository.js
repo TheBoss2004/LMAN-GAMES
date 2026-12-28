@@ -96,8 +96,7 @@ export async function extendRental(itemId, extensionDays) {
   return result.rows[0];
 }
 
-// Aflever spillet, frigiv kopien og opret eventuelt en bøde.
-// De tre ændringer sker i én SQL-sætning, så de ikke bliver halvt gennemført.
+// Aflever spillet og gør kopien ledig. Bøder oprettes kun af admin.
 export async function returnRental(itemId) {
   const result = await db.query(`
     WITH returned_rental AS (
@@ -106,36 +105,16 @@ export async function returnRental(itemId) {
       WHERE rental_item_id = $1 AND status = 'Active'
       RETURNING *
     ),
-    released_copy AS (
+    available_copy AS (
       UPDATE game_copies
       SET status = 'Available'
       FROM returned_rental
       WHERE game_copies.copy_id = returned_rental.copy_id
       RETURNING game_copies.copy_id, game_copies.status
-    ),
-    new_fine AS (
-      INSERT INTO fines (
-        rental_item_id, days_overdue, daily_rate, maximum_amount, amount
-      )
-      SELECT returned_rental.rental_item_id,
-             CEIL(EXTRACT(EPOCH FROM (returned_rental.returned_at - returned_rental.due_date)) / 86400)::integer,
-             20,
-             game_products.price,
-             LEAST(game_products.price,
-                   CEIL(EXTRACT(EPOCH FROM (returned_rental.returned_at - returned_rental.due_date)) / 86400) * 20)
-      FROM returned_rental
-      JOIN game_copies ON returned_rental.copy_id = game_copies.copy_id
-      JOIN game_products ON game_copies.product_id = game_products.product_id
-      WHERE returned_rental.returned_at > returned_rental.due_date
-        AND game_products.price > 0
-      RETURNING fine_id, days_overdue, amount
     )
-    SELECT returned_rental.*, released_copy.status AS copy_status,
-           new_fine.fine_id, new_fine.days_overdue,
-           COALESCE(new_fine.amount, 0) AS fine_amount
+    SELECT returned_rental.*, available_copy.status AS copy_status
     FROM returned_rental
-    JOIN released_copy ON returned_rental.copy_id = released_copy.copy_id
-    LEFT JOIN new_fine ON true
+    JOIN available_copy ON returned_rental.copy_id = available_copy.copy_id
   `, [itemId]);
   return result.rows[0];
 }

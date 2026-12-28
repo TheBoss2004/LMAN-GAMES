@@ -15,14 +15,12 @@ duration remain unchanged. Returned or overdue rentals cannot be extended;
 a missing or zero extension rate is also rejected with 409.
 
 Returning changes rental_items.status to Returned, records returned_at
-and makes the game copy Available. A late return creates a fine of 20 kr
-per started overdue 24-hour period, capped at the current purchase price
-in game_products. A free product has no fine. Repeated returns get 409.
+and makes the game copy Available. Repeated returns get 409.
+Fines are created separately by the admin, not during returns.
+Apply backend/sql/manual-fines.sql before using the Fines API.
 
-The repository uses WITH (named intermediate results) for the extension
-and return statements. The database executes each as one SQL statement,
-so a failed history or fine insert cannot leave the other updates
-partially applied. There is no explicit transaction management.
+The extension and return statements each use WITH to keep their linked
+database updates together. There is no explicit transaction management.
 
 ## Bruno
 
@@ -31,10 +29,6 @@ for testRentalItemId and a different active, overdue rental item ID for
 testOverdueRentalItemId. Set the Bruno variables or replace the placeholders
 in the URLs with those IDs. Extend and return the first item, then return
 the second. Do not use real rental IDs for destructive tests.
-
-On 28 December 2026, 28 expanded API/database checks and all 6 Bruno CLI
-requests passed on isolated PostgreSQL copies, including concurrent returns,
-concurrent extensions, the fine cap and forced write failures.
 
 Orders/checkout creates rental items and reserves copies; it is a separate
 module. The checkout and fine payment integration still needs testing when
