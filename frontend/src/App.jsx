@@ -19,6 +19,7 @@ import HomePage from "./pages/HomePage.jsx";
 import GameDetailPage from "./pages/GameDetailPage.jsx";
 
 // Lun's del
+import AdminPage from "./pages/Admin.jsx";
 import StyleTilePage from "./pages/StyleTilePage.jsx";
 import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
 import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
@@ -66,6 +67,8 @@ function App() {
             element={<h1 className="l_title">Profile - bygges senere</h1>}
           />
           <Route path="/style-tile" element={<StyleTilePage />} />
+
+          <Route path="/admin" element={<AdminPage />} />
 
           {/* * = alle andre adresser */}
           <Route

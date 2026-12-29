@@ -1,6 +1,6 @@
 import "../../lman.css";
 
-export default function ZeroOne_CatalogueTitles({ onClose }) {
+export default function ZeroTwoCustomers({ onClose }) {
   return (
     <section className="flex flex-col bg-overlay-bg w-100 rounded-(--radius-card) p-(--padding-card) gap-3 h-75 py-5">
       <div className="place-self-start">
