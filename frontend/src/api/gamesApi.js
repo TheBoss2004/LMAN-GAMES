@@ -9,3 +9,14 @@ export async function getGameById(id) {
 
   return game;
 }
+
+// Hent spil til udlejning fra backend.
+export async function getRentalGames() {
+    const response = await fetch("http://localhost:3000/games/filter?mode=rent");
+
+    if (!response.ok) {
+        throw new Error("Could not load games");
+    }
+
+    return await response.json();
+}

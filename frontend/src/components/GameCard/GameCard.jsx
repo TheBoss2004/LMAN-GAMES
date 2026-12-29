@@ -10,7 +10,14 @@ export default function GameCard({ game }) {
       {/* Pladsholder for coverbillede */}
       <div
         className={styles.image}
-        style={{ backgroundColor: colors[0] }}
+        style={{
+    backgroundColor: colors[0],
+    backgroundImage: game.coverImage
+        ? `url(${game.coverImage})`
+        : "none",
+    backgroundSize: "cover",
+    backgroundPosition: "center"
+}}
       >
         <Badge stock={game.stock} />
       </div>
