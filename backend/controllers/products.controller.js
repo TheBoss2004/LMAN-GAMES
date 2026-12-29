@@ -2,6 +2,7 @@
 import * as productsRepository from "../repositories/products.repository.js";
 import { validId, validPrice } from "../utils/catalogueValidation.js";
 
+// Hent alle produkter med priser og lager.
 export async function getAllProducts(req, res) {
   try {
     const products = await productsRepository.getAllProducts();
@@ -12,6 +13,7 @@ export async function getAllProducts(req, res) {
   }
 }
 
+// Hent produkterne til et bestemt spil.
 export async function getProductsByGameId(req, res) {
   try {
     const gameId = Number(req.params.gameId);
@@ -26,6 +28,7 @@ export async function getProductsByGameId(req, res) {
   }
 }
 
+// Hent et produkt og dets priser og lager.
 export async function getProductById(req, res) {
   try {
     const id = Number(req.params.id);
@@ -43,6 +46,7 @@ export async function getProductById(req, res) {
   }
 }
 
+// Opret et nyt produkt.
 export async function createProduct(req, res) {
   try {
     const { game_id, platform_id, sku, edition, price } = req.body || {};
@@ -82,6 +86,7 @@ export async function createProduct(req, res) {
   }
 }
 
+// Opdater produktets oplysninger.
 export async function updateProduct(req, res) {
   try {
     const id = Number(req.params.id);
@@ -128,6 +133,7 @@ export async function updateProduct(req, res) {
   }
 }
 
+// Slet produktet, hvis det ikke er i brug.
 export async function deleteProduct(req, res) {
   try {
     const id = Number(req.params.id);
@@ -161,6 +167,7 @@ export async function deleteProduct(req, res) {
   }
 }
 
+// Hent lejepriserne for et produkt.
 export async function getRentalRates(req, res) {
   try {
     const id = Number(req.params.id);
@@ -179,6 +186,7 @@ export async function getRentalRates(req, res) {
   }
 }
 
+// Opret en pris for en bestemt lejeperiode.
 export async function createRentalRate(req, res) {
   try {
     const id = Number(req.params.id);
@@ -213,6 +221,7 @@ export async function createRentalRate(req, res) {
   }
 }
 
+// Opdater lejeprisen for den valgte periode.
 export async function updateRentalRate(req, res) {
   try {
     const id = Number(req.params.id);

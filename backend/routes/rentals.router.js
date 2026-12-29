@@ -1,3 +1,4 @@
+// Ruter for udlejninger.
 import express from "express";
 import * as rentalsController from "../controllers/rentals.controller.js";
 

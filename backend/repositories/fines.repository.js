@@ -1,5 +1,6 @@
 import db from "../db.js";
 
+// Hent alle bøder.
 export async function getAllFines() {
   const result = await db.query(`
     SELECT fines.*, orders.customer_id
@@ -12,6 +13,7 @@ export async function getAllFines() {
   return result.rows;
 }
 
+// Hent bøder for den valgte kunde.
 export async function getFinesByCustomer(customerId) {
   const result = await db.query(`
     SELECT fines.*, orders.customer_id
@@ -25,6 +27,7 @@ export async function getFinesByCustomer(customerId) {
   return result.rows;
 }
 
+// Hent afleveringsfristen og datoen for en udlejning.
 export async function getRentalForFine(itemId) {
   const result = await db.query(`
     SELECT due_date, returned_at, CURRENT_TIMESTAMP::timestamp AS current_time
@@ -34,6 +37,7 @@ export async function getRentalForFine(itemId) {
   return result.rows[0];
 }
 
+// Gem bøden med det beløb, som admin indtaster.
 export async function createFine(itemId, daysOverdue, amount) {
   const result = await db.query(`
     INSERT INTO fines (rental_item_id, days_overdue, amount)
@@ -43,6 +47,7 @@ export async function createFine(itemId, daysOverdue, amount) {
   return result.rows[0];
 }
 
+// Markér den valgte bøde som betalt.
 export async function payFine(fineId) {
   const result = await db.query(`
     UPDATE fines

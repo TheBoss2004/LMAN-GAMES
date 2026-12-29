@@ -50,8 +50,13 @@ export async function getOrderById(req, res) {
   }
 }
 
+// En kunde kan ikke sende samme checkout to gange samtidig.
+// Gælder denne lokale Express-server.
+let checkingOutCustomers = [];
+
 // Laver kundens kurv om til en ordre
 export async function checkout(req, res) {
+  let checkoutCustomer;
   try {
     // Tager customer_id fra body
     const { customer_id: customerId } = req.body || {};
@@ -67,7 +72,14 @@ export async function checkout(req, res) {
       return res.status(404).json({ error: "Customer not found" });
     }
 
-    const order = await ordersRepository.checkout(Number(customerId));
+    const id = Number(customerId);
+    if (checkingOutCustomers.includes(id)) {
+      return res.status(400).json({ error: "Checkout already in progress" });
+    }
+    checkingOutCustomers.push(id);
+    checkoutCustomer = id;
+
+    const order = await ordersRepository.checkout(id);
     res.status(201).json(order);
   } catch (error) {
     // CHECKOUT er vores egen fejlkode som kommer fra repository
@@ -77,5 +89,9 @@ export async function checkout(req, res) {
     }
     console.log(error);
     res.status(500).json({ error: "Internal server error" });
+  } finally {
+    if (checkoutCustomer !== undefined) {
+      checkingOutCustomers = checkingOutCustomers.filter((id) => id !== checkoutCustomer);
+    }
   }
 }

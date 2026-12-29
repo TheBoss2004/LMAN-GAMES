@@ -1,16 +1,18 @@
 import db from "../db.js";
+import { formatDate } from "../utils/catalogueValidation.js";
 
+// Hent alle spil med deres oplysninger.
 export async function getAllGames() {
   const result = await db.query(`
     SELECT
       games.game_id,
       games.title,
       games.description,
-      CAST(games.release_date AS text) AS release_date,
+      games.release_date,
       games.age_rating_id,
       game_images.image_path AS cover_image,
-      ARRAY_AGG(DISTINCT platforms.name) AS platforms,
-      ARRAY_AGG(DISTINCT genres.name) AS genres,
+      platforms.name AS platform,
+      genres.name AS genre,
       age_ratings.label AS age_rating
     FROM games
     LEFT JOIN game_images
@@ -26,24 +28,55 @@ export async function getAllGames() {
       ON game_genres.genre_id = genres.genre_id
     LEFT JOIN age_ratings
       ON games.age_rating_id = age_ratings.age_rating_id
-    GROUP BY games.game_id, game_images.image_path, age_ratings.label
-    ORDER BY games.title ASC
+    ORDER BY games.title ASC, platforms.name ASC, genres.name ASC
   `);
 
-  return result.rows;
+  // Saml platforme og genrer i JavaScript-lister uden gentagelser.
+  const games = [];
+  for (const row of result.rows) {
+    let game = games.find((game) => game.game_id === row.game_id && game.cover_image === row.cover_image);
+    if (!game) {
+      game = {
+        game_id: row.game_id,
+        title: row.title,
+        description: row.description,
+        release_date: formatDate(row.release_date),
+        age_rating_id: row.age_rating_id,
+        cover_image: row.cover_image,
+        platforms: [],
+        genres: [],
+        age_rating: row.age_rating
+      };
+      games.push(game);
+    }
+    if (!game.platforms.includes(row.platform)) {
+      game.platforms.push(row.platform);
+    }
+    if (!game.genres.includes(row.genre)) {
+      game.genres.push(row.genre);
+    }
+  }
+
+  return games;
 }
 
+// Hent ét spil ud fra spillets ID.
 export async function getGameById(id) {
   const result = await db.query(`
     SELECT game_id, title, description,
-      CAST(release_date AS text) AS release_date, age_rating_id
+      release_date, age_rating_id
     FROM games
     WHERE game_id = $1
   `, [id]);
 
-  return result.rows[0];
+  const game = result.rows[0];
+  if (game) {
+    game.release_date = formatDate(game.release_date);
+  }
+  return game;
 }
 
+// Hent billederne til det valgte spil.
 export async function getGameImages(gameId) {
   const result = await db.query(`
     SELECT *
@@ -55,6 +88,7 @@ export async function getGameImages(gameId) {
   return result.rows;
 }
 
+// Hent udviklerne til det valgte spil.
 export async function getGameDevelopers(gameId) {
   const result = await db.query(`
     SELECT developers.developer_id, developers.name
@@ -67,6 +101,7 @@ export async function getGameDevelopers(gameId) {
   return result.rows;
 }
 
+// Hent udgiverne til det valgte spil.
 export async function getGamePublishers(gameId) {
   const result = await db.query(`
     SELECT publishers.publisher_id, publishers.name
@@ -85,22 +120,31 @@ export async function createGame(title, description, releaseDate, ageRatingId) {
     INSERT INTO games (title, description, release_date, age_rating_id)
     VALUES ($1, $2, $3, $4)
     RETURNING game_id, title, description,
-      CAST(release_date AS text) AS release_date, age_rating_id
+      release_date, age_rating_id
   `, [title, description, releaseDate, ageRatingId]);
 
-  return result.rows[0];
+  const game = result.rows[0];
+  if (game) {
+    game.release_date = formatDate(game.release_date);
+  }
+  return game;
 }
 
+// Opdater oplysningerne om spillet.
 export async function updateGame(id, title, description, releaseDate, ageRatingId) {
   const result = await db.query(`
     UPDATE games
     SET title = $1, description = $2, release_date = $3, age_rating_id = $4
     WHERE game_id = $5
     RETURNING game_id, title, description,
-      CAST(release_date AS text) AS release_date, age_rating_id
+      release_date, age_rating_id
   `, [title, description, releaseDate, ageRatingId, id]);
 
-  return result.rows[0];
+  const game = result.rows[0];
+  if (game) {
+    game.release_date = formatDate(game.release_date);
+  }
+  return game;
 }
 
 // Foreign keys prevent deleting games with dependent records.
@@ -109,6 +153,7 @@ export async function deleteGame(id) {
   return result.rowCount;
 }
 
+// Tilføj en genre til et spil.
 export async function addGameGenre(gameId, genreId) {
   const result = await db.query(`
     INSERT INTO game_genres (game_id, genre_id)
@@ -119,6 +164,7 @@ export async function addGameGenre(gameId, genreId) {
   return result.rows[0];
 }
 
+// Fjern forbindelsen mellem spillet og genren.
 export async function removeGameGenre(gameId, genreId) {
   const result = await db.query(`
     DELETE FROM game_genres
@@ -128,6 +174,7 @@ export async function removeGameGenre(gameId, genreId) {
   return result.rowCount;
 }
 
+// Tilknyt en udvikler til et spil.
 export async function addGameDeveloper(gameId, developerId) {
   const result = await db.query(`
     INSERT INTO game_developers (game_id, developer_id)
@@ -138,6 +185,7 @@ export async function addGameDeveloper(gameId, developerId) {
   return result.rows[0];
 }
 
+// Fjern forbindelsen mellem spillet og udvikleren.
 export async function removeGameDeveloper(gameId, developerId) {
   const result = await db.query(`
     DELETE FROM game_developers
@@ -147,6 +195,7 @@ export async function removeGameDeveloper(gameId, developerId) {
   return result.rowCount;
 }
 
+// Tilknyt en udgiver til et spil.
 export async function addGamePublisher(gameId, publisherId) {
   const result = await db.query(`
     INSERT INTO game_publishers (game_id, publisher_id)
@@ -157,6 +206,7 @@ export async function addGamePublisher(gameId, publisherId) {
   return result.rows[0];
 }
 
+// Fjern forbindelsen mellem spillet og udgiveren.
 export async function removeGamePublisher(gameId, publisherId) {
   const result = await db.query(`
     DELETE FROM game_publishers
@@ -166,6 +216,7 @@ export async function removeGamePublisher(gameId, publisherId) {
   return result.rowCount;
 }
 
+// Tilføj et billede til spillet.
 export async function addGameImage(gameId, imagePath, altText, displayOrder, isCover) {
   // Tjek først, at spillet findes.
   const game = await db.query(`
@@ -201,6 +252,7 @@ export async function addGameImage(gameId, imagePath, altText, displayOrder, isC
   return image;
 }
 
+// Fjern det valgte billede fra spillet.
 export async function removeGameImage(gameId, imageId) {
   const result = await db.query(`
     DELETE FROM game_images

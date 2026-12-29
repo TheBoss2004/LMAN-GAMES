@@ -4,6 +4,7 @@ import * as rentalsRepository from "../repositories/rentals.repository.js";
 import * as finesRepository from "../repositories/fines.repository.js";
 import { validId } from "../utils/catalogueValidation.js";
 
+// Hent kundens beskeder.
 export async function getNotificationsByCustomer(req, res) {
   try {
     const customerId = Number(req.params.customerId);
@@ -79,6 +80,7 @@ export async function refreshNotifications(req, res) {
   }
 }
 
+// Markér beskeden som læst.
 export async function markNotificationRead(req, res) {
   try {
     const notificationId = Number(req.params.id);

@@ -56,6 +56,7 @@ export async function getAllProducts() {
   return result.rows;
 }
 
+// Hent et produkt og dets priser og lager.
 export async function getProductById(productId) {
   const result = await db.query(`
     SELECT
@@ -183,6 +184,7 @@ export async function createProduct(gameId, platformId, sku, edition, price) {
   return product;
 }
 
+// Opdater produktets oplysninger.
 export async function updateProduct(id, gameId, platformId, sku, edition, price) {
   const result = await db.query(`
     UPDATE game_products
@@ -240,6 +242,7 @@ export async function deleteProduct(id) {
   return result.rowCount;
 }
 
+// Hent lejepriserne for et produkt.
 export async function getRentalRates(productId) {
   const result = await db.query(
     "SELECT * FROM rental_rates WHERE product_id = $1 ORDER BY duration_days",
@@ -247,6 +250,7 @@ export async function getRentalRates(productId) {
   return result.rows;
 }
 
+// Opret en pris for en bestemt lejeperiode.
 export async function createRentalRate(productId, durationDays, price) {
   const result = await db.query(`
     INSERT INTO rental_rates (product_id, duration_days, price)
@@ -257,6 +261,7 @@ export async function createRentalRate(productId, durationDays, price) {
   return result.rows[0];
 }
 
+// Opdater lejeprisen for den valgte periode.
 export async function updateRentalRate(productId, rateId, price) {
   const result = await db.query(`
     UPDATE rental_rates

@@ -119,183 +119,166 @@ export async function getOrderById(orderId) {
   return order;
 }
 
-// Laver kundens kurv om til en ordre
-// Det hele er i en transaction så enten går det hele igennem eller også bliver intet gemt
-// Kan købet ikke lade sig gøre sender vi en fejl med koden CHECKOUT til controlleren
+// Laver kundens kurv om til en ordre.
+// Alle varer tjekkes, før vi ændrer lager og opretter ordren.
 export async function checkout(customerId) {
-  // Alle queries skal bruge den samme client ellers er de ikke med i transaction
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
-
-    // Finder kundens kurv
-    // FOR UPDATE låser kurven så man ikke kan komme til at købe den to gange på samme tid
-    const cartResult = await client.query(
-      "SELECT * FROM carts WHERE customer_id = $1 FOR UPDATE",
-      [customerId],
-    );
-    const cart = cartResult.rows[0];
-    if (!cart) {
-      throw { code: "CHECKOUT", message: "Cart is empty" };
-    }
-
-    // Henter det der ligger i kurven med de priser der er lige nu
-    // Varene bliver altid taget i samme rækkefølge så to checkouts ikke låser for hinanden
-    const itemsResult = await client.query(
-      `
-      SELECT
-        cart_items.product_id,
-        cart_items.item_type,
-        cart_items.quantity,
-        cart_items.duration_days,
-        games.title,
-        game_products.price AS purchase_price,
-        rental_rates.price AS rental_price
-      FROM cart_items
-      JOIN game_products
-        ON cart_items.product_id = game_products.product_id
-      JOIN games
-        ON game_products.game_id = games.game_id
-      LEFT JOIN rental_rates
-        ON cart_items.product_id = rental_rates.product_id
-        AND cart_items.duration_days = rental_rates.duration_days
-      WHERE cart_items.cart_id = $1
-      ORDER BY cart_items.product_id
-    `,
-      [cart.cart_id],
-    );
-    const items = itemsResult.rows;
-    if (items.length === 0) {
-      throw { code: "CHECKOUT", message: "Cart is empty" };
-    }
-
-    // Opretter ordren, databasen laver selv order_id og order_date
-    const orderResult = await client.query(
-      "INSERT INTO orders (customer_id) VALUES ($1) RETURNING *",
-      [customerId],
-    );
-    const order = orderResult.rows[0];
-    order.sale_items = [];
-    order.rental_items = [];
-
-    const purchases = items.filter((item) => item.item_type === "Purchase");
-    const rentals = items.filter((item) => item.item_type === "Rental");
-
-    // Køb: laver kun en række i sales hvis der faktisk er noget der skal købes
-    if (purchases.length > 0) {
-      const saleResult = await client.query(
-        "INSERT INTO sales (order_id) VALUES ($1) RETURNING *",
-        [order.order_id],
-      );
-      const sale = saleResult.rows[0];
-
-      for (const item of purchases) {
-        // Tjekker lageret og trækker fra i samme query så vi ikke kommer til at sælge for mange
-        const stockResult = await client.query(
-          `
-          UPDATE inventory
-          SET quantity = quantity - $1
-          WHERE product_id = $2 AND quantity >= $1
-          RETURNING *
-        `,
-          [item.quantity, item.product_id],
-        );
-        // Kommer der ikke noget tilbage er der ikke nok på lager
-        if (!stockResult.rows[0]) {
-          throw {
-            code: "CHECKOUT",
-            message: `Not enough stock of ${item.title}`,
-          };
-        }
-
-        // Gemmer prisen her så den ikke ændre sig hvis spillet skifter pris senere
-        const saleItemResult = await client.query(
-          `
-          INSERT INTO sale_items (sale_id, product_id, quantity, purchase_price)
-          VALUES ($1, $2, $3, $4)
-          RETURNING *
-        `,
-          [sale.sale_id, item.product_id, item.quantity, item.purchase_price],
-        );
-        order.sale_items.push(saleItemResult.rows[0]);
-      }
-    }
-
-    // Leje: samme ide, laver kun en række i rentals hvis der er noget der skal lejes
-    if (rentals.length > 0) {
-      const rentalResult = await client.query(
-        "INSERT INTO rentals (order_id) VALUES ($1) RETURNING *",
-        [order.order_id],
-      );
-      const rental = rentalResult.rows[0];
-
-      for (const item of rentals) {
-        // Er der ikke nogen lejepris for den periode kan spillet ikke lejes
-        if (item.rental_price === null) {
-          throw {
-            code: "CHECKOUT",
-            message: `No rental price for ${item.title}`,
-          };
-        }
-
-        // Finder en ledig kopi og sætter den til Rented
-        // SKIP LOCKED springer dem over som en anden kunde er igang med at leje
-        const copyResult = await client.query(
-          `
-          UPDATE game_copies
-          SET status = 'Rented'
-          WHERE copy_id = (
-            SELECT copy_id
-            FROM game_copies
-            WHERE product_id = $1 AND status = 'Available'
-            ORDER BY copy_id
-            LIMIT 1
-            FOR UPDATE SKIP LOCKED
-          )
-          RETURNING *
-        `,
-          [item.product_id],
-        );
-        const copy = copyResult.rows[0];
-        if (!copy) {
-          throw {
-            code: "CHECKOUT",
-            message: `No available copies of ${item.title}`,
-          };
-        }
-
-        // Databasen regner selv due_date ud fra hvor mange dage man lejer
-        // CAST er der så databasen ved at $3 er et helt tal når den skal ganges med en dag
-        const rentalItemResult = await client.query(
-          `
-          INSERT INTO rental_items (rental_id, copy_id, duration_days, rental_price, due_date)
-          VALUES ($1, $2, $3, $4, NOW() + CAST($3 AS smallint) * INTERVAL '1 day')
-          RETURNING *
-        `,
-          [
-            rental.rental_id,
-            copy.copy_id,
-            item.duration_days,
-            item.rental_price,
-          ],
-        );
-        order.rental_items.push(rentalItemResult.rows[0]);
-      }
-    }
-
-    // Tømmer kurven men selve kurven bliver
-    await client.query("DELETE FROM cart_items WHERE cart_id = $1", [
-      cart.cart_id,
-    ]);
-
-    await client.query("COMMIT");
-    return order;
-  } catch (error) {
-    // Går noget galt bliver det hele fortrudt
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    // Giver forbindelsen tilbage igen, også selvom der kom en fejl
-    client.release();
+  const cartResult = await db.query(
+    "SELECT * FROM carts WHERE customer_id = $1", [customerId]
+  );
+  const cart = cartResult.rows[0];
+  if (!cart) {
+    throw { code: "CHECKOUT", message: "Cart is empty" };
   }
+
+  const itemsResult = await db.query(`
+    SELECT cart_items.*, games.title, game_products.game_id,
+           game_products.price AS purchase_price,
+           rental_rates.price AS rental_price,
+           inventory.quantity AS stock
+    FROM cart_items
+    JOIN game_products ON cart_items.product_id = game_products.product_id
+    JOIN games ON game_products.game_id = games.game_id
+    LEFT JOIN rental_rates ON cart_items.product_id = rental_rates.product_id
+      AND cart_items.duration_days = rental_rates.duration_days
+    LEFT JOIN inventory ON inventory.product_id = game_products.product_id
+    WHERE cart_items.cart_id = $1
+    ORDER BY cart_items.product_id
+  `, [cart.cart_id]);
+  const items = itemsResult.rows;
+
+  if (items.length === 0) {
+    throw { code: "CHECKOUT", message: "Cart is empty" };
+  }
+
+  const purchases = items.filter((item) => item.item_type === "Purchase");
+  const rentals = items.filter((item) => item.item_type === "Rental");
+
+  // Højst fem aktive lejemål, og kun ét eksemplar af samme spil.
+  if (rentals.length > 0) {
+    const activeResult = await db.query(`
+      SELECT game_products.game_id
+      FROM rental_items
+      JOIN rentals ON rental_items.rental_id = rentals.rental_id
+      JOIN orders ON rentals.order_id = orders.order_id
+      JOIN game_copies ON rental_items.copy_id = game_copies.copy_id
+      JOIN game_products ON game_copies.product_id = game_products.product_id
+      WHERE orders.customer_id = $1 AND rental_items.status = 'Active'
+    `, [customerId]);
+
+    if (activeResult.rows.length + rentals.length > 5) {
+      throw { code: "CHECKOUT", message: "Maximum five active rentals" };
+    }
+
+    const gameIds = activeResult.rows.map((rental) => rental.game_id);
+    for (const item of rentals) {
+      if (gameIds.includes(item.game_id)) {
+        throw { code: "CHECKOUT", message: "You can only rent one copy of the same game" };
+      }
+      gameIds.push(item.game_id);
+    }
+  }
+
+  for (const item of purchases) {
+    if (item.stock === null || item.stock < item.quantity) {
+      throw { code: "CHECKOUT", message: "Not enough stock of " + item.title };
+    }
+  }
+
+  for (const item of rentals) {
+    if (item.rental_price === null) {
+      throw { code: "CHECKOUT", message: "No rental price for " + item.title };
+    }
+    const available = await db.query(`
+      SELECT copy_id
+      FROM game_copies
+      WHERE product_id = $1 AND status = 'Available'
+      ORDER BY copy_id
+    `, [item.product_id]);
+    if (available.rows.length === 0) {
+      throw { code: "CHECKOUT", message: "No available copies of " + item.title };
+    }
+    item.availableCopies = available.rows;
+  }
+
+  // Betingelserne i UPDATE sikrer, at lageret ikke bliver negativt,
+  // og at den samme kopi ikke kan udlejes to gange samtidig.
+  for (const item of purchases) {
+    const stock = await db.query(`
+      UPDATE inventory
+      SET quantity = quantity - $1
+      WHERE product_id = $2 AND quantity >= $1
+      RETURNING *
+    `, [item.quantity, item.product_id]);
+    if (!stock.rows[0]) {
+      throw { code: "CHECKOUT", message: "Not enough stock of " + item.title };
+    }
+  }
+
+  for (const item of rentals) {
+    for (const available of item.availableCopies) {
+      const copy = await db.query(`
+        UPDATE game_copies
+        SET status = 'Rented'
+        WHERE copy_id = $1 AND status = 'Available'
+        RETURNING *
+      `, [available.copy_id]);
+      if (copy.rows[0]) {
+        item.copyId = copy.rows[0].copy_id;
+        break;
+      }
+    }
+    if (!item.copyId) {
+      throw { code: "CHECKOUT", message: "No available copies of " + item.title };
+    }
+  }
+
+  // Gem ordren, købene og udlejningerne.
+  // Uden transaktion kan tidligere ændringer allerede være gemt ved en senere fejl.
+  const orderResult = await db.query(
+    "INSERT INTO orders (customer_id) VALUES ($1) RETURNING *", [customerId]
+  );
+  const order = orderResult.rows[0];
+  order.sale_items = [];
+  order.rental_items = [];
+
+  // Opret kun en salgsrække, hvis kurven indeholder køb.
+  if (purchases.length > 0) {
+    const saleResult = await db.query(
+      "INSERT INTO sales (order_id) VALUES ($1) RETURNING *", [order.order_id]
+    );
+    for (const item of purchases) {
+      const result = await db.query(`
+        INSERT INTO sale_items (sale_id, product_id, quantity, purchase_price)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *
+      `, [saleResult.rows[0].sale_id, item.product_id, item.quantity, item.purchase_price]);
+      order.sale_items.push(result.rows[0]);
+    }
+  }
+
+  // Opret kun en udlejningsrække, hvis kurven indeholder leje.
+  if (rentals.length > 0) {
+    const rentalResult = await db.query(
+      "INSERT INTO rentals (order_id) VALUES ($1) RETURNING *", [order.order_id]
+    );
+    for (const item of rentals) {
+      // Læg den valgte lejeperiode til dagens dato.
+      const dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + item.duration_days);
+
+      const result = await db.query(`
+        INSERT INTO rental_items (rental_id, copy_id, duration_days, rental_price, due_date)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING *
+      `, [rentalResult.rows[0].rental_id, item.copyId, item.duration_days, item.rental_price, dueDate]);
+      order.rental_items.push(result.rows[0]);
+    }
+  }
+
+  // Fjern kun de varer, som blev læst fra kurven.
+  for (const item of items) {
+    await db.query("DELETE FROM cart_items WHERE cart_item_id = $1", [item.cart_item_id]);
+  }
+
+  return order;
 }

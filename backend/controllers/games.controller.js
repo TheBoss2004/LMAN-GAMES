@@ -2,6 +2,7 @@
 import * as gamesRepository from "../repositories/gamesRepository.js";
 import { validId, validDate } from "../utils/catalogueValidation.js";
 
+// Hent alle spil med deres oplysninger.
 export async function getAllGames(req, res) {
   try {
     const games = await gamesRepository.getAllGames();
@@ -12,6 +13,7 @@ export async function getAllGames(req, res) {
   }
 }
 
+// Hent ét spil ud fra spillets ID.
 export async function getGameById(req, res) {
   try {
     const id = Number(req.params.id);
@@ -29,6 +31,7 @@ export async function getGameById(req, res) {
   }
 }
 
+// Hent billederne til det valgte spil.
 export async function getGameImages(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -43,6 +46,7 @@ export async function getGameImages(req, res) {
   }
 }
 
+// Hent udviklerne til det valgte spil.
 export async function getGameDevelopers(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -57,6 +61,7 @@ export async function getGameDevelopers(req, res) {
   }
 }
 
+// Hent udgiverne til det valgte spil.
 export async function getGamePublishers(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -71,6 +76,7 @@ export async function getGamePublishers(req, res) {
   }
 }
 
+// Opret et nyt spil.
 export async function createGame(req, res) {
   try {
     const { title, description, release_date: releaseDate, age_rating_id: ageRatingId } = req.body || {};
@@ -113,6 +119,7 @@ export async function createGame(req, res) {
   }
 }
 
+// Opdater oplysningerne om spillet.
 export async function updateGame(req, res) {
   try {
     const id = Number(req.params.id);
@@ -162,6 +169,7 @@ export async function updateGame(req, res) {
   }
 }
 
+// Slet det valgte spil, hvis det kan slettes.
 export async function deleteGame(req, res) {
   try {
     const id = Number(req.params.id);
@@ -190,6 +198,7 @@ export async function deleteGame(req, res) {
   }
 }
 
+// Tilføj en genre til et spil.
 export async function addGameGenre(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -220,6 +229,7 @@ export async function addGameGenre(req, res) {
   }
 }
 
+// Fjern forbindelsen mellem spillet og genren.
 export async function removeGameGenre(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -252,6 +262,7 @@ export async function removeGameGenre(req, res) {
   }
 }
 
+// Tilknyt en udvikler til et spil.
 export async function addGameDeveloper(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -282,6 +293,7 @@ export async function addGameDeveloper(req, res) {
   }
 }
 
+// Fjern forbindelsen mellem spillet og udvikleren.
 export async function removeGameDeveloper(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -314,6 +326,7 @@ export async function removeGameDeveloper(req, res) {
   }
 }
 
+// Tilknyt en udgiver til et spil.
 export async function addGamePublisher(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -344,6 +357,7 @@ export async function addGamePublisher(req, res) {
   }
 }
 
+// Fjern forbindelsen mellem spillet og udgiveren.
 export async function removeGamePublisher(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -376,6 +390,7 @@ export async function removeGamePublisher(req, res) {
   }
 }
 
+// Tilføj et billede til spillet.
 export async function addGameImage(req, res) {
   try {
     const gameId = Number(req.params.id);
@@ -421,6 +436,7 @@ export async function addGameImage(req, res) {
   }
 }
 
+// Fjern det valgte billede fra spillet.
 export async function removeGameImage(req, res) {
   try {
     const gameId = Number(req.params.id);

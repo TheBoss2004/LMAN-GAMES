@@ -1,3 +1,4 @@
+// Opret forbindelser til PostgreSQL med indstillinger fra .env.
 import pg from "pg";
 import dotenv from "dotenv";
 

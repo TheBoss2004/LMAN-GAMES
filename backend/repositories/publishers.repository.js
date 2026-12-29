@@ -1,11 +1,13 @@
 // Databasefunktioner for udgivere.
 import db from "../db.js";
 
+// Hent alle spiludgivere.
 export async function getAllPublishers() {
   const result = await db.query("SELECT * FROM publishers");
   return result.rows;
 }
 
+// Hent én udgiver ud fra dens ID.
 export async function getPublisherById(id) {
   const result = await db.query(
     "SELECT * FROM publishers WHERE publisher_id = $1",
@@ -24,6 +26,7 @@ export async function createPublisher(id, name, country) {
   return result.rows[0];
 }
 
+// Opdater udgiverens oplysninger.
 export async function updatePublisher(id, name, country) {
   const result = await db.query(`
     UPDATE publishers
@@ -34,6 +37,7 @@ export async function updatePublisher(id, name, country) {
   return result.rows[0];
 }
 
+// Slet den valgte udgiver.
 export async function deletePublisher(id) {
   const result = await db.query(
     "DELETE FROM publishers WHERE publisher_id = $1",

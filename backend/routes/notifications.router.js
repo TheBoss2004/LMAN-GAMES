@@ -1,3 +1,4 @@
+// Ruter for beskeder.
 import express from "express";
 import * as notificationsController from "../controllers/notifications.controller.js";
 

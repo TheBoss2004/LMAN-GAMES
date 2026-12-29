@@ -1,3 +1,4 @@
+// Ruter for bøder.
 import express from "express";
 import * as finesController from "../controllers/fines.controller.js";
 
