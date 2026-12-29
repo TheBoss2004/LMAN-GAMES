@@ -2,7 +2,7 @@ import "../../lman.css";
 
 export default function ActionCentre({ onClose }) {
   return (
-    <section className="flex flex-col bg-overlay-bg w-200 rounded-(--radius-card) p-(--padding-card) gap-3 h-65 py-5">
+    <section className="flex flex-col bg-overlay-bg w-full rounded-(--radius-card) p-(--padding-card) gap-3 h-auto py-5">
       <div className="place-self-start flex flex-row gap-2 place-items-center">
         <p className="s_title text-white">Action centre</p>
         <p className="s_text place-self-center">Demo overview</p>

@@ -2,17 +2,15 @@ import "../../lman.css";
 
 export default function CustomersManage({ onClose }) {
   return (
-    <section className="flex flex-col bg-overlay-bg w-100 rounded-(--radius-card) p-(--padding-card) gap-10">
+    <section className="flex flex-col bg-overlay-bg w-fit rounded-(--radius-card) p-(--padding-card) gap-3 grow shrink basis-0">
       <div className="place-self-start">
         <p className="s_title text-white">Customers</p>
       </div>
-      <div className="flex flex-col gap-2 text-taupe-300">
-        <p className="l_title place-self-start">
-          67
-        </p>
+      <div className="flex flex-col gap-2 text-taupe-300 ">
+        <p className="l_title place-self-start">67</p>
       </div>
 
-      <div className="flex flex-row gap-2 justify-between w-auto border-t-2 pt-5">
+      <div className="flex flex-row gap-2 justify-between w-auto">
         <button className="text-white place-content-center w-full bg-controls-bg p-3 rounded-xl">
           Manage accounts
         </button>
