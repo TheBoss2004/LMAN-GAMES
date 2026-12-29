@@ -11,11 +11,14 @@ import GameCard from "./components/GameCard/GameCard.jsx";
 import HeroCarousel from "./components/HeroCarousl/HeroCarousl.jsx";
 import Navbar from "./components/navbar/navbar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
-import { Routes, Route, Navigate } from "react-router";
 
+// Andreas' del
+import { Routes, Route, Navigate } from "react-router";
 import MainLayout from "./layouts/MainLayout.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import GameDetailPage from "./pages/GameDetailPage.jsx";
+
+// Lun's del
 import StyleTilePage from "./pages/StyleTilePage.jsx";
 import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
 import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
