@@ -60,7 +60,6 @@ export default function HomePage() {
                             rentPrice: game.display_price,
                             fromPrice: true,
                             stock: getStock(game.products),
-                            cardImage: `/images/${game.game_id}/screenshot-1.jpg`,
                             coverImage: game.cover_image,
                             colors: ["#1b2535"]
                         }}

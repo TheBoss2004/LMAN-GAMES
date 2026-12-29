@@ -5,29 +5,28 @@ import styles from "./GameCard.module.css";
 
 export default function GameCard({ game }) {
   const { id, title, ageRating, genre, platforms, rentPrice, stock, colors } = game;
-  const [imageSource, setImageSource] = useState(game.cardImage || game.coverImage);
-
-  // Brug coverbilledet, hvis spillets screenshot ikke findes.
-  function showCoverImage() {
-    if (imageSource !== game.coverImage) {
-      setImageSource(game.coverImage);
-    } else {
-      setImageSource(null);
-    }
-  }
+  const [imageSource, setImageSource] = useState(game.coverImage);
 
   return (
     <article className={styles.card}>
-      {/* Vis et liggende screenshot uden at beskære billedet. */}
+      {/* Vis hele coverbilledet med en sløret baggrund fra samme billede. */}
       <div className={styles.image} style={{ backgroundColor: colors[0] }}>
         {imageSource && (
-          <img
-            src={imageSource}
-            alt=""
-            className={styles.gameImage}
-            loading="lazy"
-            onError={showCoverImage}
-          />
+          <>
+            <img
+              src={imageSource}
+              alt=""
+              className={styles.imageBackground}
+              loading="lazy"
+            />
+            <img
+              src={imageSource}
+              alt=""
+              className={styles.gameImage}
+              loading="lazy"
+              onError={() => setImageSource(null)}
+            />
+          </>
         )}
         <Badge stock={stock} />
       </div>

@@ -34,6 +34,18 @@
   align-items: flex-start;
   box-sizing: border-box;
   position: relative;
+  overflow: hidden;
+}
+
+/* Sløret cover fylder baggrunden, mens det skarpe cover vises i fuld højde. */
+.imageBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.55);
+  transform: scale(1.15);
 }
 
 .gameImage {
@@ -42,10 +54,14 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  box-sizing: border-box;
+  padding: 8px;
+  filter: drop-shadow(0 3px 8px #0008);
 }
 
 .image > span {
   position: relative;
+  z-index: 1;
   background: #b7f45a;
   color: #10141d;
   padding: 4px 12px;
