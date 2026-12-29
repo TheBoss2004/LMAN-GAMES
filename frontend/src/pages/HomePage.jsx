@@ -21,22 +21,23 @@ export default function HomePage() {
     }, []);
 
     return (
-        <section>
-            <h1 className="xxl_title">Games for rent</h1>
+        <section className="text-left">
+            <h1 className="l_title" style={{ margin: "0 0 24px" }}>Games for rent</h1>
 
             {error && <p>{error}</p>}
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {games.slice(0, 8).map(game => (
                     <GameCard
                         key={game.game_id}
                         game={{
                             id: game.game_id,
                             title: game.title,
-                            ageRating: game.age_rating,
+                            ageRating: game.age_rating ? `PEGI ${game.age_rating}` : "",
                             genre: game.genres.join(", "),
                             platforms: game.platforms.join(", "),
                             rentPrice: game.display_price,
+                            fromPrice: true,
                             stock: getStock(game.products),
                             coverImage: game.cover_image,
                             colors: ["#1b2535"]

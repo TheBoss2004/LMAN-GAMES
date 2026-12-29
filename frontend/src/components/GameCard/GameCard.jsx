@@ -7,19 +7,17 @@ export default function GameCard({ game }) {
 
   return (
     <article className={styles.card}>
-      {/* Pladsholder for coverbillede */}
+      {/* Vis coverbilledet, når spillet har et billede. */}
       <div
         className={styles.image}
         style={{
-    backgroundColor: colors[0],
-    backgroundImage: game.coverImage
-        ? `url(${game.coverImage})`
-        : "none",
-    backgroundSize: "cover",
-    backgroundPosition: "center"
-}}
+          backgroundColor: colors[0],
+          backgroundImage: game.coverImage
+            ? `url(${game.coverImage})`
+            : "none"
+        }}
       >
-        <Badge stock={game.stock} />
+        <Badge stock={stock} />
       </div>
 
       <div className={styles.body}>
@@ -32,6 +30,7 @@ export default function GameCard({ game }) {
 
         <div className={styles.footer}>
           <p className={styles.price}>
+            {game.fromPrice && <span className={styles.from}>From </span>}
             {rentPrice} kr. <span>/ 7 days</span>
           </p>
           <Link to={`/games/${id}`} className={styles.button}>Rent Now</Link>
