@@ -1,11 +1,11 @@
 info:
   name: mark notification read
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: PUT
-  url: http://localhost:3000/notifications/16/read
+  url: http://localhost:3000/notifications/{{testNotificationId}}/read
   auth: inherit
 
 settings:
