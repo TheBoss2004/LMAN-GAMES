@@ -1,0 +1,15 @@
+info:
+  name: refresh notifications
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/notifications/customer/{{testCustomerId}}/refresh
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
