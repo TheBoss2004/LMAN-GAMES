@@ -1,11 +1,13 @@
 // Databasefunktioner for aldersmærkninger.
 import db from "../db.js";
 
+// Hent alle aldersmærkninger.
 export async function getAllAgeRatings() {
   const result = await db.query("SELECT * FROM age_ratings");
   return result.rows;
 }
 
+// Hent én aldersmærkning ud fra dens ID.
 export async function getAgeRatingById(id) {
   const result = await db.query(
     "SELECT * FROM age_ratings WHERE age_rating_id = $1",
@@ -24,6 +26,7 @@ export async function createAgeRating(id, system, label, minimumAge) {
   return result.rows[0];
 }
 
+// Opdater den valgte aldersmærkning.
 export async function updateAgeRating(id, system, label, minimumAge) {
   const result = await db.query(`
     UPDATE age_ratings
@@ -34,6 +37,7 @@ export async function updateAgeRating(id, system, label, minimumAge) {
   return result.rows[0];
 }
 
+// Slet den valgte aldersmærkning.
 export async function deleteAgeRating(id) {
   const result = await db.query(
     "DELETE FROM age_ratings WHERE age_rating_id = $1",

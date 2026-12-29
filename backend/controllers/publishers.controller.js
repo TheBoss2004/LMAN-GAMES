@@ -2,6 +2,7 @@
 import * as publishersRepository from "../repositories/publishers.repository.js";
 import { validId } from "../utils/catalogueValidation.js";
 
+// Hent alle spiludgivere.
 export async function getAllPublishers(req, res) {
   try {
     const publishers = await publishersRepository.getAllPublishers();
@@ -12,6 +13,7 @@ export async function getAllPublishers(req, res) {
   }
 }
 
+// Hent én udgiver ud fra dens ID.
 export async function getPublisherById(req, res) {
   try {
     const id = Number(req.params.id);
@@ -29,6 +31,7 @@ export async function getPublisherById(req, res) {
   }
 }
 
+// Opret en ny udgiver.
 export async function createPublisher(req, res) {
   try {
     const { publisher_id: id, name, country = null } = req.body || {};
@@ -54,6 +57,7 @@ export async function createPublisher(req, res) {
   }
 }
 
+// Opdater udgiverens oplysninger.
 export async function updatePublisher(req, res) {
   try {
     const id = Number(req.params.id);
@@ -79,6 +83,7 @@ export async function updatePublisher(req, res) {
   }
 }
 
+// Slet den valgte udgiver.
 export async function deletePublisher(req, res) {
   try {
     const id = Number(req.params.id);

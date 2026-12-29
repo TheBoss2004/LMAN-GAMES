@@ -19,6 +19,7 @@ function rentalPrice(product, days) {
   return product.rental_price_28;
 }
 
+// Find kundens indkøbskurv.
 export async function getCart(req, res) {
   try {
     const customerId = Number(req.params.customerId);
@@ -70,6 +71,7 @@ export async function getCart(req, res) {
   }
 }
 
+// Tilføj en vare til kundens kurv.
 export async function addCartItem(req, res) {
   try {
     const customerId = Number(req.params.customerId);
@@ -152,6 +154,7 @@ export async function addCartItem(req, res) {
   }
 }
 
+// Ret antal eller lejeperiode for en vare i kurven.
 export async function updateCartItem(req, res) {
   try {
     const customerId = Number(req.params.customerId);
@@ -222,6 +225,7 @@ export async function updateCartItem(req, res) {
   }
 }
 
+// Fjern en vare fra kurven.
 export async function removeCartItem(req, res) {
   try {
     const customerId = Number(req.params.customerId);

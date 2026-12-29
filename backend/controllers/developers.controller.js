@@ -2,6 +2,7 @@
 import * as developersRepository from "../repositories/developers.repository.js";
 import { validId } from "../utils/catalogueValidation.js";
 
+// Hent alle spiludviklere.
 export async function getAllDevelopers(req, res) {
   try {
     const developers = await developersRepository.getAllDevelopers();
@@ -12,6 +13,7 @@ export async function getAllDevelopers(req, res) {
   }
 }
 
+// Hent én udvikler ud fra dens ID.
 export async function getDeveloperById(req, res) {
   try {
     const id = Number(req.params.id);
@@ -29,6 +31,7 @@ export async function getDeveloperById(req, res) {
   }
 }
 
+// Opret en ny udvikler.
 export async function createDeveloper(req, res) {
   try {
     const { developer_id: id, name, country = null } = req.body || {};
@@ -54,6 +57,7 @@ export async function createDeveloper(req, res) {
   }
 }
 
+// Opdater udviklerens oplysninger.
 export async function updateDeveloper(req, res) {
   try {
     const id = Number(req.params.id);
@@ -79,6 +83,7 @@ export async function updateDeveloper(req, res) {
   }
 }
 
+// Slet den valgte udvikler.
 export async function deleteDeveloper(req, res) {
   try {
     const id = Number(req.params.id);

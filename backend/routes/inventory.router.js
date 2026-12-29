@@ -1,3 +1,4 @@
+// Ruter for lager og spilkopier.
 import express from "express";
 import * as inventoryController from "../controllers/inventory.controller.js";
 

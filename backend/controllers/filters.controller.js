@@ -31,6 +31,7 @@ function readList(value) {
   return list;
 }
 
+// Søg efter spil ved hjælp af titlen.
 export async function searchGames(req, res) {
   try {
     const search = req.params.search;
@@ -43,6 +44,7 @@ export async function searchGames(req, res) {
   }
 }
 
+// Vis kun spil på den valgte platform.
 export async function filterGamesByPlatform(req, res) {
   try {
     const platform = req.params.platform;
@@ -55,6 +57,7 @@ export async function filterGamesByPlatform(req, res) {
   }
 }
 
+// Vis kun spil med den valgte genre.
 export async function filterGamesByGenre(req, res) {
   try {
     const genre = req.params.genre;
@@ -67,6 +70,7 @@ export async function filterGamesByGenre(req, res) {
   }
 }
 
+// Sorter spillene efter titel.
 export async function sortGamesByName(req, res) {
   try {
     const order = req.params.order;
@@ -82,6 +86,7 @@ export async function sortGamesByName(req, res) {
   }
 }
 
+// Filtrer produkter efter købspris.
 export async function filterProductsByPrice(req, res) {
   try {
     const minPrice = Number(req.params.minPrice);
@@ -99,6 +104,7 @@ export async function filterProductsByPrice(req, res) {
   }
 }
 
+// Filtrer produkter efter lejepris og periode.
 export async function filterProductsByRentalPrice(req, res) {
   try {
     const minPrice = Number(req.params.minPrice);
@@ -122,6 +128,7 @@ export async function filterProductsByRentalPrice(req, res) {
   }
 }
 
+// Sorter produkterne efter købspris.
 export async function sortProductsByPrice(req, res) {
   try {
     const order = req.params.order;
@@ -137,6 +144,7 @@ export async function sortProductsByPrice(req, res) {
   }
 }
 
+// Sorter produkterne efter lejepris.
 export async function sortProductsByRentalPrice(req, res) {
   try {
     const order = req.params.order;

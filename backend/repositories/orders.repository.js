@@ -241,6 +241,7 @@ export async function checkout(customerId) {
   order.sale_items = [];
   order.rental_items = [];
 
+  // Opret kun en salgsrække, hvis kurven indeholder køb.
   if (purchases.length > 0) {
     const saleResult = await db.query(
       "INSERT INTO sales (order_id) VALUES ($1) RETURNING *", [order.order_id]
@@ -255,11 +256,13 @@ export async function checkout(customerId) {
     }
   }
 
+  // Opret kun en udlejningsrække, hvis kurven indeholder leje.
   if (rentals.length > 0) {
     const rentalResult = await db.query(
       "INSERT INTO rentals (order_id) VALUES ($1) RETURNING *", [order.order_id]
     );
     for (const item of rentals) {
+      // Læg den valgte lejeperiode til dagens dato.
       const dueDate = new Date();
       dueDate.setDate(dueDate.getDate() + item.duration_days);
 

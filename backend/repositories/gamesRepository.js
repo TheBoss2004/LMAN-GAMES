@@ -1,5 +1,6 @@
 import db from "../db.js";
 
+// Hent alle spil med deres oplysninger.
 export async function getAllGames() {
   const result = await db.query(`
     SELECT
@@ -9,6 +10,7 @@ export async function getAllGames() {
       CAST(games.release_date AS text) AS release_date,
       games.age_rating_id,
       game_images.image_path AS cover_image,
+      -- Samler platforme og genrer i lister uden gentagelser.
       ARRAY_AGG(DISTINCT platforms.name) AS platforms,
       ARRAY_AGG(DISTINCT genres.name) AS genres,
       age_ratings.label AS age_rating
@@ -33,6 +35,7 @@ export async function getAllGames() {
   return result.rows;
 }
 
+// Hent ét spil ud fra spillets ID.
 export async function getGameById(id) {
   const result = await db.query(`
     SELECT game_id, title, description,
@@ -44,6 +47,7 @@ export async function getGameById(id) {
   return result.rows[0];
 }
 
+// Hent billederne til det valgte spil.
 export async function getGameImages(gameId) {
   const result = await db.query(`
     SELECT *
@@ -55,6 +59,7 @@ export async function getGameImages(gameId) {
   return result.rows;
 }
 
+// Hent udviklerne til det valgte spil.
 export async function getGameDevelopers(gameId) {
   const result = await db.query(`
     SELECT developers.developer_id, developers.name
@@ -67,6 +72,7 @@ export async function getGameDevelopers(gameId) {
   return result.rows;
 }
 
+// Hent udgiverne til det valgte spil.
 export async function getGamePublishers(gameId) {
   const result = await db.query(`
     SELECT publishers.publisher_id, publishers.name
@@ -91,6 +97,7 @@ export async function createGame(title, description, releaseDate, ageRatingId) {
   return result.rows[0];
 }
 
+// Opdater oplysningerne om spillet.
 export async function updateGame(id, title, description, releaseDate, ageRatingId) {
   const result = await db.query(`
     UPDATE games
@@ -109,6 +116,7 @@ export async function deleteGame(id) {
   return result.rowCount;
 }
 
+// Tilføj en genre til et spil.
 export async function addGameGenre(gameId, genreId) {
   const result = await db.query(`
     INSERT INTO game_genres (game_id, genre_id)
@@ -119,6 +127,7 @@ export async function addGameGenre(gameId, genreId) {
   return result.rows[0];
 }
 
+// Fjern forbindelsen mellem spillet og genren.
 export async function removeGameGenre(gameId, genreId) {
   const result = await db.query(`
     DELETE FROM game_genres
@@ -128,6 +137,7 @@ export async function removeGameGenre(gameId, genreId) {
   return result.rowCount;
 }
 
+// Tilknyt en udvikler til et spil.
 export async function addGameDeveloper(gameId, developerId) {
   const result = await db.query(`
     INSERT INTO game_developers (game_id, developer_id)
@@ -138,6 +148,7 @@ export async function addGameDeveloper(gameId, developerId) {
   return result.rows[0];
 }
 
+// Fjern forbindelsen mellem spillet og udvikleren.
 export async function removeGameDeveloper(gameId, developerId) {
   const result = await db.query(`
     DELETE FROM game_developers
@@ -147,6 +158,7 @@ export async function removeGameDeveloper(gameId, developerId) {
   return result.rowCount;
 }
 
+// Tilknyt en udgiver til et spil.
 export async function addGamePublisher(gameId, publisherId) {
   const result = await db.query(`
     INSERT INTO game_publishers (game_id, publisher_id)
@@ -157,6 +169,7 @@ export async function addGamePublisher(gameId, publisherId) {
   return result.rows[0];
 }
 
+// Fjern forbindelsen mellem spillet og udgiveren.
 export async function removeGamePublisher(gameId, publisherId) {
   const result = await db.query(`
     DELETE FROM game_publishers
@@ -166,6 +179,7 @@ export async function removeGamePublisher(gameId, publisherId) {
   return result.rowCount;
 }
 
+// Tilføj et billede til spillet.
 export async function addGameImage(gameId, imagePath, altText, displayOrder, isCover) {
   // Tjek først, at spillet findes.
   const game = await db.query(`
@@ -201,6 +215,7 @@ export async function addGameImage(gameId, imagePath, altText, displayOrder, isC
   return image;
 }
 
+// Fjern det valgte billede fra spillet.
 export async function removeGameImage(gameId, imageId) {
   const result = await db.query(`
     DELETE FROM game_images

@@ -15,14 +15,16 @@ import { cartsRouter } from "./routes/carts.router.js";
 import { ordersRouter } from "./routes/orders.router.js";
 import { rentalsRouter } from "./routes/rentals.router.js";
 import { finesRouter } from "./routes/fines.router.js";
-import { gameRequestsRouter } from "./routes/gameRequests.router.js";
 import { notificationsRouter } from "./routes/notifications.router.js";
 
 const app = express();
 const port = 3000;
 
+// Tillad frontendens kald og læs JSON fra forespørgsler.
 app.use(cors());
 app.use(express.json());
+
+// Tilknyt hver router til sin adresse i APIet.
 app.use("/genres", genresRouter);
 app.use("/platforms", platformsRouter);
 app.use("/developers", developersRouter);
@@ -37,13 +39,13 @@ app.use("/carts", cartsRouter);
 app.use("/orders", ordersRouter);
 app.use("/rentals", rentalsRouter);
 app.use("/fines", finesRouter);
-app.use("/game-requests", gameRequestsRouter);
 app.use("/notifications", notificationsRouter);
 
 app.get("/", (req, res) => {
   res.json({ message: "LMAN GAMES API" });
 });
 
+// Tjek at forbindelsen til databasen virker.
 db.query("SELECT NOW()")
   .then(() => {
     console.log("Database connected successfully");

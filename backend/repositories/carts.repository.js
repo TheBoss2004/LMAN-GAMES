@@ -1,6 +1,7 @@
 // Databaseadgang for indkøbskurve; bruger carts og cart_items.
 import db from "../db.js";
 
+// Tjek om kunden findes i databasen.
 export async function customerExists(customerId) {
   const result = await db.query(`
     SELECT customer_id
@@ -11,6 +12,7 @@ export async function customerExists(customerId) {
   return result.rowCount > 0;
 }
 
+// Find kundens indkøbskurv.
 export async function getCart(customerId) {
   const result = await db.query(`
     SELECT *
@@ -21,6 +23,7 @@ export async function getCart(customerId) {
   return result.rows[0];
 }
 
+// Opret en kurv til kunden.
 export async function createCart(customerId) {
   const result = await db.query(`
     INSERT INTO carts (customer_id)
@@ -66,6 +69,7 @@ export async function getCartItems(cartId) {
   return result.rows;
 }
 
+// Find en bestemt vare i kurven.
 export async function getCartItem(cartId, itemId) {
   const result = await db.query(`
     SELECT *
@@ -76,6 +80,7 @@ export async function getCartItem(cartId, itemId) {
   return result.rows[0];
 }
 
+// Find en vare i kurven ud fra produkt og type.
 export async function getCartItemByProduct(cartId, productId, itemType) {
   const result = await db.query(`
     SELECT *
@@ -86,6 +91,7 @@ export async function getCartItemByProduct(cartId, productId, itemType) {
   return result.rows[0];
 }
 
+// Tilføj en vare til kundens kurv.
 export async function addCartItem(cartId, productId, itemType, quantity, durationDays) {
   const result = await db.query(`
     INSERT INTO cart_items (cart_id, product_id, item_type, quantity, duration_days)
@@ -96,6 +102,7 @@ export async function addCartItem(cartId, productId, itemType, quantity, duratio
   return result.rows[0];
 }
 
+// Ret antal eller lejeperiode for en vare i kurven.
 export async function updateCartItem(cartId, itemId, quantity, durationDays) {
   const result = await db.query(`
     UPDATE cart_items
@@ -107,6 +114,7 @@ export async function updateCartItem(cartId, itemId, quantity, durationDays) {
   return result.rows[0];
 }
 
+// Fjern en vare fra kurven.
 export async function removeCartItem(cartId, itemId) {
   const result = await db.query(`
     DELETE FROM cart_items

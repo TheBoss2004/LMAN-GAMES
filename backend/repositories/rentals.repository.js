@@ -57,6 +57,7 @@ export async function getRentalsByCustomer(customerId) {
   return result.rows;
 }
 
+// Find en bestemt udlejning ud fra dens ID.
 export async function getRentalItem(itemId) {
   const result = await db.query(`
     SELECT *
@@ -68,6 +69,7 @@ export async function getRentalItem(itemId) {
 
 // Hent frist og aktuel pris for en forlængelse.
 export async function extendRental(itemId, extensionDays) {
+  // CAST til tekst bevarer den præcise gamle frist til sammenligningen.
   const rentalResult = await db.query(`
     SELECT rental_items.rental_item_id,
            CAST(rental_items.due_date AS text) AS due_date,

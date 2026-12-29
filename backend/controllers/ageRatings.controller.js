@@ -2,6 +2,7 @@
 import * as ageRatingsRepository from "../repositories/ageRatings.repository.js";
 import { validId } from "../utils/catalogueValidation.js";
 
+// Hent alle aldersmærkninger.
 export async function getAllAgeRatings(req, res) {
   try {
     const ageRatings = await ageRatingsRepository.getAllAgeRatings();
@@ -12,6 +13,7 @@ export async function getAllAgeRatings(req, res) {
   }
 }
 
+// Hent én aldersmærkning ud fra dens ID.
 export async function getAgeRatingById(req, res) {
   try {
     const id = Number(req.params.id);
@@ -29,6 +31,7 @@ export async function getAgeRatingById(req, res) {
   }
 }
 
+// Opret en ny aldersmærkning.
 export async function createAgeRating(req, res) {
   try {
     const { age_rating_id: id, system, label, minimum_age: minimumAge } = req.body || {};
@@ -57,6 +60,7 @@ export async function createAgeRating(req, res) {
   }
 }
 
+// Opdater den valgte aldersmærkning.
 export async function updateAgeRating(req, res) {
   try {
     const id = Number(req.params.id);
@@ -85,6 +89,7 @@ export async function updateAgeRating(req, res) {
   }
 }
 
+// Slet den valgte aldersmærkning.
 export async function deleteAgeRating(req, res) {
   try {
     const id = Number(req.params.id);

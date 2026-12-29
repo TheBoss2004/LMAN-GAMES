@@ -1,6 +1,7 @@
 import * as finesRepository from "../repositories/fines.repository.js";
 import { validId, validPrice } from "../utils/catalogueValidation.js";
 
+// Hent alle bøder.
 export async function getAllFines(req, res) {
   try {
     const fines = await finesRepository.getAllFines();
@@ -11,6 +12,7 @@ export async function getAllFines(req, res) {
   }
 }
 
+// Hent bøder for den valgte kunde.
 export async function getFinesByCustomer(req, res) {
   try {
     const customerId = Number(req.params.customerId);
@@ -61,6 +63,7 @@ export async function createFine(req, res) {
   }
 }
 
+// Markér den valgte bøde som betalt.
 export async function payFine(req, res) {
   try {
     const fineId = Number(req.params.id);

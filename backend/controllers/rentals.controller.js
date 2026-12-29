@@ -1,6 +1,7 @@
 import * as rentalsRepository from "../repositories/rentals.repository.js";
 import { validId } from "../utils/catalogueValidation.js";
 
+// Hent alle udlejninger.
 export async function getAllRentals(req, res) {
   try {
     const rentals = await rentalsRepository.getAllRentals();
@@ -11,6 +12,7 @@ export async function getAllRentals(req, res) {
   }
 }
 
+// Hent aktive udlejninger med overskredet frist.
 export async function getOverdueRentals(req, res) {
   try {
     const rentals = await rentalsRepository.getOverdueRentals();
@@ -21,6 +23,7 @@ export async function getOverdueRentals(req, res) {
   }
 }
 
+// Hent kundens udlejningshistorik.
 export async function getRentalsByCustomer(req, res) {
   try {
     const customerId = Number(req.params.customerId);
@@ -35,6 +38,7 @@ export async function getRentalsByCustomer(req, res) {
   }
 }
 
+// Forlæng en aktiv udlejning.
 export async function extendRental(req, res) {
   try {
     const itemId = Number(req.params.itemId);
@@ -61,6 +65,7 @@ export async function extendRental(req, res) {
   }
 }
 
+// Registrer at spillet er afleveret.
 export async function returnRental(req, res) {
   try {
     const itemId = Number(req.params.itemId);
