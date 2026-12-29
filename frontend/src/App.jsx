@@ -17,13 +17,39 @@ import MainLayout from "./layouts/MainLayout.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import GameDetailPage from "./pages/GameDetailPage.jsx";
 import StyleTilePage from "./pages/StyleTilePage.jsx";
+import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
+import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
+import BuyConfirmationOverlay from "./components/overlays/buy_confirmation.jsx";
+import GameUnavailableOverlay from "./components/overlays/game_unavailable.jsx";
+import InsufficientStockOverlay from "./components/overlays/insufficient_stock.jsx";
+import NoNotificationsOverlay from "./components/overlays/no_notifications.jsx";
+import RequestSubmittedOverlay from "./components/overlays/request_submitted.jsx";
+import ReturnGameOverlay from "./components/overlays/return_game.jsx";
+import NotificationsOverlay from "./components/overlays/notifications.jsx";
+import PayFinesOverlay from "./components/overlays/pay_fines.jsx";
+import RentalLimitOverlay from "./components/overlays/rental_limit.jsx";
+import RentConfirmationOverlay from "./components/overlays/rent_confirmation.jsx";
+import UnpaidFinesOverlay from "./components/overlays/unpaid_fines.jsx";
+import ManageCatalogue from "./components/adminDashboard/manageCatalogue.jsx";
+import CustomersManage from "./components/adminDashboard/customersManage.jsx";
+import RentalsManage from "./components/adminDashboard/rentalsManage.jsx";
+import ReviewRequests from "./components/adminDashboard/reviewRequests.jsx";
+import CatalogueTitles from "./components/adminDashboard/catalogueTitles.jsx";
+import ZeroOne_CatalogueTitles from "./components/adminDashboard/ZeroOne_catalogue.jsx";
+import ZeroTwo_Customers from "./components/adminDashboard/ZeroTwo_customers.jsx";
+import ZeroThree_Requests from "./components/adminDashboard/ZeroThree_requests.jsx";
+import ActionCentre from "./components/adminDashboard/actionCentre.jsx";
+import ProfileStats from "./components/Profile/ProfileStats.jsx";
+import RentedGameCard from "./components/Profile/RentedGameCard.jsx";
+import OutstandingFines from "./components/Profile/OustandingFines.jsx";
+import OrderHistory from "./components/Profile/OrderHistory.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
 
   return (
     <>
-    <Routes>
+      <Routes>
         {/* Alle sider herunder får Navbar og Footer fra MainLayout */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -48,8 +74,58 @@ function App() {
       <section>
         <Navbar />
       </section>
+
+      <section className="flex flex-col gap-10">
+        <h1 className="xxl_title">overlays</h1>
+
+        <AlreadyPurchasedOverlay
+          onClose={() => console.log("Overlay closed")}
+        />
+        <AlreadyRentedOverlay onClose={() => console.log("Overlay closed")} />
+        <BuyConfirmationOverlay onClose={() => console.log("Overlay closed")} />
+        <GameUnavailableOverlay onClose={() => console.log("Overlay closed")} />
+        <InsufficientStockOverlay
+          onClose={() => console.log("Overlay closed")}
+        />
+        <NoNotificationsOverlay onClose={() => console.log("Overlay closed")} />
+        <RequestSubmittedOverlay
+          onClose={() => console.log("Overlay closed")}
+        />
+        <ReturnGameOverlay onClose={() => console.log("Overlay closed")} />
+        <NotificationsOverlay onClose={() => console.log("Overlay closed")} />
+        <PayFinesOverlay onClose={() => console.log("Overlay closed")} />
+        <RentalLimitOverlay onClose={() => console.log("Overlay closed")} />
+        <RentConfirmationOverlay
+          onClose={() => console.log("Overlay closed")}
+        />
+        <UnpaidFinesOverlay onClose={() => console.log("Overlay closed")} />
+      </section>
+
+      <section className="flex flex-col gap-10">
+        <h1 className="xxl_title">admin dashboard</h1>
+        <ManageCatalogue onClose={() => console.log("Overlay closed")} />
+        <CustomersManage onClose={() => console.log("Overlay closed")} />
+        <RentalsManage onClose={() => console.log("Overlay closed")} />
+        <ReviewRequests onClose={() => console.log("Overlay closed")} />
+        <CatalogueTitles onClose={() => console.log("Overlay closed")} />
+        <ZeroOne_CatalogueTitles
+          onClose={() => console.log("Overlay closed")}
+        />
+        <ZeroTwo_Customers onClose={() => console.log("Overlay closed")} />
+        <ZeroThree_Requests onClose={() => console.log("Overlay closed")} />
+        <ActionCentre onClose={() => console.log("Overlay closed")} />
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <h1 className="xxl_title">My profile - Components</h1>
+        <ProfileStats onClose={() => console.log("Overlay closed")} />
+        <RentedGameCard onClose={() => console.log("Overlay closed")} />
+        <OutstandingFines onClose={() => console.log("Overlay closed")} />
+        <OrderHistory onClose={() => console.log("Overlay closed")} />
+      </section>
+
       <section id="center">
-        <div className="hero">
+        {/* <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
           <img src={reactLogo} className="framework" alt="React logo" />
           <img src={viteLogo} className="vite" alt="Vite logo" />
@@ -66,7 +142,7 @@ function App() {
           onClick={() => setCount((count) => count + 1)}
         >
           Count is {count}
-        </button>
+        </button> */}
 
         <h1 className="xxl_title">STYLE TILE</h1>
 
@@ -152,9 +228,9 @@ function App() {
         />
       </section>
 
-        <section id="footer">
-          <Footer />
-        </section>
+      <section id="footer">
+        <Footer />
+      </section>
 
       <div className="ticks"></div>
 
