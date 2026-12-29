@@ -9,84 +9,67 @@ export default function ImageGallery({ images }) {
   const [index, setIndex] = useState(0);
 
   if (!images?.length) {
-    return null;
+    return <p className="text-text-secondary">No images available.</p>;
   }
 
-  const safeIndex = Math.min(index, images.length - 1);
-  const selected = images[safeIndex];
+  const selected = images[index];
 
   function showNext() {
-    setIndex((currentIndex) =>
-      ((Math.min(currentIndex, images.length - 1) + 1) % images.length)
-    );
+    setIndex((index + 1) % images.length);
   }
 
   function showPrevious() {
-    setIndex((currentIndex) =>
-      (Math.min(currentIndex, images.length - 1) - 1 + images.length) %
-      images.length
-    );
+    setIndex((index - 1 + images.length) % images.length);
   }
 
   return (
-    <>
-      <div
-        className="relative aspect-[4/3] rounded-card border border-borders-primary"
-        style={{
-          background: `linear-gradient(135deg, ${selected.colors[0]}, ${selected.colors[1]})`,
-        }}
-      >
-        <button
-          onClick={showPrevious}
-          aria-label="Previous image"
-          className="absolute left-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-bg-primary/70"
-        >
-          <img src={arrowLeft} alt="" />
-        </button>
-        <button
-          onClick={showNext}
-          aria-label="Next image"
-          className="absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-bg-primary/70"
-        >
-          <img src={arrowRight} alt="" />
-        </button>
+    <div className="min-w-0">
+      {/* Vis det valgte lokale billede uden at beskære det. */}
+      <div className="relative aspect-video overflow-hidden rounded-card border border-borders-primary bg-bg-primary">
+        <img src={selected.image_path} alt={selected.alt_text || ""} className="h-full w-full object-contain" />
 
-        {/* Prikker */}
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-          {images.map((image, i) => (
-            <img
-              key={image.label ?? i}
-              src={i === safeIndex ? dotGreen : dotGray}
-              alt=""
-            />
-          ))}
-        </div>
+        {images.length > 1 && (
+          <>
+            <button type="button" onClick={showPrevious} aria-label="Previous image"
+              className="absolute left-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-bg-primary/70">
+              <img src={arrowLeft} alt="" />
+            </button>
+            <button type="button" onClick={showNext} aria-label="Next image"
+              className="absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-bg-primary/70">
+              <img src={arrowRight} alt="" />
+            </button>
+            {/* Prikker */}
+            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-bg-primary/70 p-2">
+              {images.map((image, i) => (
+                <button key={image.image_id} type="button" onClick={() => setIndex(i)}
+                  aria-label={`Show image ${i + 1}`} aria-pressed={i === index}>
+                  <img src={i === index ? dotGreen : dotGray} alt="" />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       <p className="mb-3 mt-6 flex justify-between m_font">
-        <span>Explore the Horizon</span>
-        <span className="text-text-secondary">{safeIndex + 1} / {images.length}</span>
+        <span>Game images</span>
+        <span className="text-text-secondary">{index + 1} / {images.length}</span>
       </p>
 
       {/* Miniaturer */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-4 gap-3">
         {images.map((image, i) => (
-          <button
-            key={image.label ?? i}
-            type="button"
-            onClick={() => setIndex(i)}
-            className="text-left"
-          >
-            <div
-              className={`aspect-video rounded-controls border-2 ${i === safeIndex ? "border-brand-primary" : "border-transparent"}`}
-              style={{ background: `linear-gradient(135deg, ${image.colors[0]}, ${image.colors[1]})` }}
-            />
-            <span className={`mt-2 block s_font ${i === safeIndex ? "text-brand-primary" : "text-text-secondary"}`}>
-              {image.label}
+          <button key={image.image_id} type="button" onClick={() => setIndex(i)}
+            aria-label={image.alt_text || `Show image ${i + 1}`} aria-pressed={i === index}
+            className="text-left">
+            <img src={image.image_path} alt="" loading="lazy"
+              className={`aspect-video w-full rounded-controls border-2 bg-bg-primary object-contain ${i === index ? "border-brand-primary" : "border-transparent"}`} />
+            <span className={`mt-2 block s_font ${i === index ? "text-brand-primary" : "text-text-secondary"}`}>
+              {image.is_cover ? "Cover" : `Image ${i + 1}`}
             </span>
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 }

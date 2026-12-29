@@ -1,7 +1,18 @@
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate, useSearchParams } from "react-router";
 import "../../lman.css";
 
 function Navbar() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+
+  // Send søgeordet til spiloversigten, når brugeren trykker Enter.
+  function searchGames(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const term = String(formData.get("search")).trim();
+    navigate(term ? "/games?search=" + encodeURIComponent(term) : "/games");
+  }
   // NavLink fortæller selv, om linket er aktivt (isActive)
   const linkClass = ({ isActive }) =>
     isActive ? "text-brand-primary" : "text-white hover:text-brand-primary";
@@ -35,17 +46,18 @@ function Navbar() {
           {/* preventDefault: ellers genindlæser siden, når man trykker Enter */}
           <form
             className="flex flex-row gap-2 w-auto ml-2"
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={searchGames}
           >
-            <img
-              className="w-5 h-5 my-auto"
-              src="/search.svg"
-              alt="Search Icon"
-            />
+            <button type="submit" className="my-auto" aria-label="Search games">
+              <img className="w-5 h-5" src="/search.svg" alt="" />
+            </button>
             <input
               className="text-white placeholder:text-white"
               type="text"
-              id="text"
+              name="search"
+              key={search}
+              defaultValue={search}
+              aria-label="Search games"
               placeholder="Search games..."
             />
           </form>

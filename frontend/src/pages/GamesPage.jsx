@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router";
 import { getCatalogueGames, getGenres, getPlatforms } from "../api/gamesApi.js";
 import GameGrid from "../components/GameGrid/GameGrid.jsx";
 import styles from "./GamesPage.module.css";
 
 export default function GamesPage() {
-    const [mode, setMode] = useState("buy");
+    const [searchParams, setSearchParams] = useSearchParams();
+    const search = searchParams.get("search") || "";
+    const location = useLocation();
+    const [mode, setMode] = useState(location.state?.mode === "rent" ? "rent" : "buy");
     const [sort, setSort] = useState("newest");
     const [genre, setGenre] = useState("");
     const [platform, setPlatform] = useState("");
@@ -15,7 +19,7 @@ export default function GamesPage() {
     const [result, setResult] = useState(null);
 
     // Nøglen ændres, når et filter ændres, så GameGrid starter med otte spil.
-    const filterKey = JSON.stringify([mode, sort, genre, platform, price]);
+    const filterKey = JSON.stringify([mode, sort, genre, platform, price, search]);
     const loading = !result || result.key !== filterKey;
     const renting = mode === "rent";
 
@@ -41,7 +45,7 @@ export default function GamesPage() {
 
         async function loadGames() {
             try {
-                const games = await getCatalogueGames(mode, sort, genre, platform, price);
+                const games = await getCatalogueGames(mode, sort, genre, platform, price, search);
                 if (active) setResult({ key: filterKey, games: games, error: "" });
             } catch (error) {
                 if (active) setResult({ key: filterKey, games: [], error: error.message });
@@ -52,7 +56,7 @@ export default function GamesPage() {
 
         // Ignorer gamle svar, hvis brugeren hurtigt ændrer et filter igen.
         return () => { active = false; };
-    }, [mode, sort, genre, platform, price, filterKey]);
+    }, [mode, sort, genre, platform, price, search, filterKey]);
 
     // Skift mellem køb og leje. Prisintervallerne er forskellige.
     function changeMode(newMode) {
@@ -68,6 +72,7 @@ export default function GamesPage() {
         setGenre("");
         setPlatform("");
         setPrice("");
+        setSearchParams({});
     }
 
     return (
@@ -149,7 +154,7 @@ export default function GamesPage() {
             <div className={styles.collection}>
                 <div>
                     <span className={styles.eyebrow}>THE FULL COLLECTION</span>
-                    <h2>All games</h2>
+                    <h2>{search ? `Search results for "${search}"` : "All games"}</h2>
                 </div>
                 {!loading && !result.error && <p aria-live="polite">{result.games.length} {result.games.length === 1 ? "game" : "games"} found</p>}
             </div>

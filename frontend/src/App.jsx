@@ -76,7 +76,7 @@ function App() {
         </Route>
       </Routes>
       {/* Behold gruppens eksempler, men vis dem ikke på spiloversigten. */}
-      {pathname !== "/games" && (<>
+      {pathname !== "/games" && !pathname.startsWith("/games/") && (<>
       <section>
         <Navbar />
       </section>
