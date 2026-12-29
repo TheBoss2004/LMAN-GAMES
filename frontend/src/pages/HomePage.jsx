@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getRentalGames } from "../api/gamesApi.js";
 import GameCard from "../components/GameCard/GameCard.jsx";
 
 export default function HomePage() {
     const [games, setGames] = useState([]);
     const [error, setError] = useState("");
+    const [visibleCount, setVisibleCount] = useState(8);
+    const loadMore = useRef(null);
 
     // Hent spil fra backend.
     useEffect(() => {
@@ -12,6 +14,7 @@ export default function HomePage() {
             try {
                 const data = await getRentalGames();
                 setGames(data);
+                setVisibleCount(8);
             } catch (error) {
                 setError(error.message);
             }
@@ -20,6 +23,24 @@ export default function HomePage() {
         loadGames();
     }, []);
 
+    // Vis otte spil mere, når brugeren når bunden af spiloversigten.
+    useEffect(() => {
+        if (visibleCount >= games.length || !loadMore.current) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting) {
+                setVisibleCount(count => Math.min(count + 8, games.length));
+            }
+        });
+
+        observer.observe(loadMore.current);
+
+        // Stop den gamle observer, når listen ændres eller siden forlades.
+        return () => observer.disconnect();
+    }, [visibleCount, games.length]);
+
     return (
         <section className="text-left">
             <h1 className="l_title" style={{ margin: "0 0 24px" }}>Games for rent</h1>
@@ -27,7 +48,7 @@ export default function HomePage() {
             {error && <p>{error}</p>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {games.slice(0, 8).map(game => (
+                {games.slice(0, visibleCount).map(game => (
                     <GameCard
                         key={game.game_id}
                         game={{
@@ -45,6 +66,11 @@ export default function HomePage() {
                     />
                 ))}
             </div>
+
+            {/* Når dette element bliver synligt, vises næste gruppe spil. */}
+            {visibleCount < games.length && (
+                <div ref={loadMore} className="h-1" aria-hidden="true" />
+            )}
         </section>
     );
 }
