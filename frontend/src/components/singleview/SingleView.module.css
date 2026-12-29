@@ -190,13 +190,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 24px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .platforms li {
-  padding: 6px 12px;
+  padding: 4px 12px;
   border-radius: 8px;
   background: var(--color-controls-bg);
   font-size: 14px;
@@ -239,6 +239,29 @@
   color: var(--color-text-secondary);
   font-size: 16px;
   line-height: 26px;
+}
+
+/* Begræns beskrivelsen til tre linjer, indtil den bliver foldet ud. */
+.descriptionPreview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-height: 78px;
+  overflow: hidden;
+}
+
+.readMore {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--color-brand-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.readMore:hover {
+  text-decoration: underline;
 }
 
 /* Købs- og lejepanel. */

@@ -49,7 +49,7 @@ export default function GameDetailPage() {
         <div className={styles.layout}>
           <ImageGallery key={game.id} images={game.images} />
           <div className={styles.details}>
-            <GameInfo game={game} />
+            <GameInfo key={game.id} game={game} />
             <PurchasePanel key={game.id} game={game}
               initialMode={location.state?.mode} initialPlatform={location.state?.platform} />
           </div>
