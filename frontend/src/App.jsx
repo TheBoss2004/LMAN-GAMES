@@ -20,6 +20,7 @@ import GameDetailPage from "./pages/GameDetailPage.jsx";
 
 // Lun's del
 import AdminPage from "./pages/Admin.jsx";
+import Profile from "./pages/Profile.jsx";
 import StyleTilePage from "./pages/StyleTilePage.jsx";
 import AlreadyPurchasedOverlay from "./components/overlays/already_purchased.jsx";
 import AlreadyRentedOverlay from "./components/overlays/already_rented.jsx";
@@ -45,7 +46,7 @@ import ZeroThree_Requests from "./components/adminDashboard/ZeroThree_requests.j
 import ActionCentre from "./components/adminDashboard/actionCentre.jsx";
 import ProfileStats from "./components/Profile/ProfileStats.jsx";
 import RentedGameCard from "./components/Profile/RentedGameCard.jsx";
-import OutstandingFines from "./components/Profile/OustandingFines.jsx";
+import OutstandingFines from "./components/Profile/OutstandingFines.jsx";
 import OrderHistory from "./components/Profile/OrderHistory.jsx";
 
 function App() {
@@ -62,13 +63,10 @@ function App() {
           <Route path="/games" element={<Navigate to="/games/1" replace />} />
           <Route path="/games/:id" element={<GameDetailPage />} />
 
-          <Route
-            path="/profile"
-            element={<h1 className="l_title">Profile - bygges senere</h1>}
-          />
           <Route path="/style-tile" element={<StyleTilePage />} />
 
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/profile" element={<Profile />} />
 
           {/* * = alle andre adresser */}
           <Route

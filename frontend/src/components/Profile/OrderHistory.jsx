@@ -45,19 +45,19 @@ export default function OrderHistory({ onClose }) {
         </div>
         <div className="flex flex-row place-content-between bg-card-bg p-2">
           <div className="w-55 text-center">
-            <p className="m_font text-white">Elden Ring</p>
+            <p className="xl_font text-white">Elden Ring</p>
           </div>
           <div className="w-55 text-center">
-            <p className="m_font text-white">PC</p>
+            <p className="xl_font text-white">PC</p>
           </div>
           <div className="w-55 text-center">
-            <p className="m_font text-white">Purchase</p>
+            <p className="xl_font text-white">Purchase</p>
           </div>
           <div className="w-55 text-center">
-            <p className="m_font text-white">03 Dec 2026</p>
+            <p className="xl_font text-white">03 Dec 2026</p>
           </div>
           <div className="w-55 text-center">
-            <p className="m_font text-brand-primary">500 kr.</p>
+            <p className="xl_font text-brand-primary">500 kr.</p>
           </div>
           <div className="w-55 h-10">
             <PurchasedTag />
