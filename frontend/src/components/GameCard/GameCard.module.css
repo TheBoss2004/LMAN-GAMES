@@ -3,6 +3,7 @@
   width: 100%;
   min-width: 0;
   height: 100%;
+  min-height: 352px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -16,6 +17,7 @@
 :global(#game-card) .card {
   max-width: 392px;
   height: auto;
+  min-height: 0;
 }
 
 .card:hover {
@@ -50,7 +52,7 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
   min-width: 0;
 }
@@ -60,7 +62,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .title {
