@@ -74,6 +74,7 @@ export default function GamesPage() {
         <section className={styles.page}>
             <div className={styles.header}>
                 <div>
+                    <span className={styles.eyebrow}>{renting ? "PLAY YOUR NEXT ADVENTURE" : "OWN YOUR NEXT ADVENTURE"}</span>
                     <h1>{renting ? "Games for rent" : "Games for sale"}</h1>
                     <p>{renting
                         ? "Discover games to rent for seven days."
@@ -146,7 +147,10 @@ export default function GamesPage() {
             </div>
 
             <div className={styles.collection}>
-                <h2>All games</h2>
+                <div>
+                    <span className={styles.eyebrow}>THE FULL COLLECTION</span>
+                    <h2>All games</h2>
+                </div>
                 {!loading && !result.error && <p aria-live="polite">{result.games.length} games found</p>}
             </div>
             {loading ? <p role="status">Loading games...</p> : result.error ? (

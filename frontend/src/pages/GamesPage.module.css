@@ -13,6 +13,16 @@
     margin-bottom: 32px;
 }
 
+/* Afstande fra Figma: 8px til overskrift og 12px til beskrivelse. */
+.eyebrow {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #b7f45a;
+    margin-bottom: 8px;
+}
+
 .header h1 {
     font-size: 40px;
     line-height: 1.2;
@@ -25,6 +35,8 @@
 .header p {
     color: #a9b5c7;
     font-size: 16px;
+    line-height: 24px;
+    margin: 0;
 }
 
 .tabs {
@@ -83,7 +95,8 @@
     background: #242d3c;
     color: #b7f45a;
     border: 1px solid #303a4b;
-    padding: 10px 24px;
+    min-height: 40px;
+    padding: 0 24px;
     border-radius: 8px;
     font-size: 14px;
     cursor: pointer;
@@ -101,6 +114,7 @@
     gap: 8px;
     color: #a9b5c7;
     font-size: 14px;
+    line-height: 20px;
 }
 
 .fields select {
@@ -123,6 +137,7 @@
 }
 
 .collection {
+    align-items: flex-end;
     margin-bottom: 24px;
 }
 
