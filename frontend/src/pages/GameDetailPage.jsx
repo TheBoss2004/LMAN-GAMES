@@ -5,6 +5,8 @@ import ImageGallery from "../components/singleview/ImageGallery.jsx";
 import GameInfo from "../components/singleview/GameInfo.jsx";
 import PurchasePanel from "../components/singleview/PurchasePanel.jsx";
 
+import styles from "../components/singleview/SingleView.module.css";
+
 const backArrow = "/gray_arrow_line_right.svg";
 
 export default function GameDetailPage() {
@@ -35,18 +37,18 @@ export default function GameDetailPage() {
   const backTo = location.state?.backTo || "/games";
 
   return (
-    <div className="text-left text-text-primary">
-      <Link to={backTo} state={{ mode: location.state?.mode }} className="mb-6 inline-flex items-center gap-2 m_font text-text-secondary hover:text-text-primary">
-        <img src={backArrow} alt="" className="rotate-180" />
+    <div className={styles.page}>
+      <Link to={backTo} state={{ mode: location.state?.mode }} className={styles.back}>
+        <img src={backArrow} alt="" className={styles.backArrow} />
         Back to games
       </Link>
 
       {loading ? <p role="status">Loading...</p> : result.error ? (
         <p role="alert" className="text-warning-tag-text">{result.error}</p>
       ) : (
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className={styles.layout}>
           <ImageGallery key={game.id} images={game.images} />
-          <div className="min-w-0">
+          <div className={styles.details}>
             <GameInfo game={game} />
             <PurchasePanel key={game.id} game={game}
               initialMode={location.state?.mode} initialPlatform={location.state?.platform} />

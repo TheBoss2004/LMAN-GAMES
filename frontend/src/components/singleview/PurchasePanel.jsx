@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Select from "../select/select.jsx";
+import styles from "./SingleView.module.css";
 
 export default function PurchasePanel({ game, initialMode, initialPlatform }) {
   const firstProduct = game.platforms.find(product => product.platform === initialPlatform) || game.platforms[0];
@@ -34,25 +35,25 @@ export default function PurchasePanel({ game, initialMode, initialPlatform }) {
   }
 
   return (
-    <section className="mt-8 rounded-card border border-borders-primary bg-card-bg p-6">
+    <section className={styles.purchasePanel}>
       {/* Skift mellem Buy og Rent */}
-      <div className="mb-5 flex gap-2">
+      <div className={styles.modeTabs}>
         <button type="button" onClick={() => setType("buy")} aria-pressed={buying}
-          className={`h-controls-compact flex-1 rounded-full ${buying ? "bg-brand-primary text-bg-primary" : "bg-controls-bg"}`}>
+          className={styles.modeButton}>
           Buy
         </button>
         <button type="button" onClick={() => setType("rent")} aria-pressed={!buying}
-          className={`h-controls-compact flex-1 rounded-full ${!buying ? "bg-brand-primary text-bg-primary" : "bg-controls-bg"}`}>
+          className={styles.modeButton}>
           Rent
         </button>
       </div>
 
-      <p className="s_title text-brand-primary">
+      <p className={styles.price}>
         {price === null ? "Unavailable" : `${price} kr.`}
-        {price !== null && <span className="m_font font-normal text-text-secondary"> {buying ? "/ one-time purchase" : `/ ${days} days`}</span>}
+        {price !== null && <span className={styles.priceNote}> {buying ? "/ one-time purchase" : `/ ${days} days`}</span>}
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-4">
+      <div className={styles.selects}>
         <Select label="Platform" value={productId} onChange={changePlatform}>
           {game.platforms.map(item => (
             <option key={item.product_id} value={item.product_id}>{item.platform}</option>
@@ -73,15 +74,17 @@ export default function PurchasePanel({ game, initialMode, initialPlatform }) {
         )}
       </div>
 
-      {total !== null && buying && quantity > 1 && <p className="mt-4 m_font">Total: {total.toFixed(2)} kr.</p>}
-      <p className="mt-3 s_font text-text-secondary">{buying ? `${stock} in stock` : `${stock} available copies`}</p>
+      {total !== null && buying && quantity > 1 && <p className={styles.total}>Total: {total.toFixed(2)} kr.</p>}
 
       {/* Kurven tilsluttes senere, når den valgte kunde er klar. */}
       <button type="button" disabled
-        className="mt-5 w-full h-12 rounded-4xl bg-controls-bg font-semibold text-text-secondary">
+        className={styles.cartButton}>
         {available ? (buying ? "Add to Cart" : "Rent game") : "Unavailable"}
       </button>
-      {available && <p className="mt-2 text-center s_font text-text-secondary">Cart connection pending.</p>}
+      <p className={styles.stock}>
+        {buying ? `${stock} in stock` : `${stock} available copies`} · Selected platform
+      </p>
+      {available && <p className={styles.pending}>Cart connection pending.</p>}
     </section>
   );
 }

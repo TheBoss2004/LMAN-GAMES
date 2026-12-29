@@ -1,9 +1,8 @@
 import { useState } from "react";
+import styles from "./SingleView.module.css";
 
 const arrowLeft = "/arrow_left.svg";
 const arrowRight = "/arrow_right.svg";
-const dotGray = "/dot_gray.svg";
-const dotGreen = "/dot_neon_green.svg";
 
 export default function ImageGallery({ images }) {
   const [index, setIndex] = useState(0);
@@ -12,61 +11,60 @@ export default function ImageGallery({ images }) {
     return <p className="text-text-secondary">No images available.</p>;
   }
 
-  const selected = images[index];
+  // Brug spillets skærmbilleder i galleriet. Vis coveret, hvis der ikke er skærmbilleder.
+  const screenshots = images.filter(image => !image.is_cover);
+  const galleryImages = screenshots.length > 0 ? screenshots : images;
+  const selected = galleryImages[index];
 
   function showNext() {
-    setIndex((index + 1) % images.length);
+    setIndex((index + 1) % galleryImages.length);
   }
 
   function showPrevious() {
-    setIndex((index - 1 + images.length) % images.length);
+    setIndex((index - 1 + galleryImages.length) % galleryImages.length);
   }
 
   return (
-    <div className="min-w-0">
-      {/* Vis det valgte lokale billede uden at beskære det. */}
-      <div className="relative aspect-video overflow-hidden rounded-card border border-borders-primary bg-bg-primary">
-        <img src={selected.image_path} alt={selected.alt_text || ""} className="h-full w-full object-contain" />
+    <div className={styles.gallery}>
+      {/* Vis det valgte lokale billede. Coveret beskæres ikke. */}
+      <div className={styles.galleryMain}>
+        <img src={selected.image_path} alt={selected.alt_text || ""}
+          className={selected.is_cover ? styles.coverImage : styles.mainImage} />
 
-        {images.length > 1 && (
+        {galleryImages.length > 1 && (
           <>
             <button type="button" onClick={showPrevious} aria-label="Previous image"
-              className="absolute left-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-bg-primary/70">
+              className={`${styles.galleryArrow} ${styles.previous}`}>
               <img src={arrowLeft} alt="" />
             </button>
             <button type="button" onClick={showNext} aria-label="Next image"
-              className="absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-bg-primary/70">
+              className={`${styles.galleryArrow} ${styles.next}`}>
               <img src={arrowRight} alt="" />
             </button>
             {/* Prikker */}
-            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-bg-primary/70 p-2">
-              {images.map((image, i) => (
+            <div className={styles.dots}>
+              {galleryImages.map((image, i) => (
                 <button key={image.image_id} type="button" onClick={() => setIndex(i)}
-                  aria-label={`Show image ${i + 1}`} aria-pressed={i === index}>
-                  <img src={i === index ? dotGreen : dotGray} alt="" />
-                </button>
+                  aria-label={`Show image ${i + 1}`} aria-pressed={i === index}
+                  className={styles.dot} />
               ))}
             </div>
           </>
         )}
       </div>
 
-      <p className="mb-3 mt-6 flex justify-between m_font">
-        <span>Game images</span>
-        <span className="text-text-secondary">{index + 1} / {images.length}</span>
-      </p>
+      <div className={styles.galleryHeader}>
+        <h2>Game images</h2>
+        <span>{String(index + 1).padStart(2, "0")} / {String(galleryImages.length).padStart(2, "0")}</span>
+      </div>
 
       {/* Miniaturer */}
-      <div className="grid grid-cols-4 gap-3">
-        {images.map((image, i) => (
+      <div className={styles.thumbnails}>
+        {galleryImages.map((image, i) => (
           <button key={image.image_id} type="button" onClick={() => setIndex(i)}
-            aria-label={image.alt_text || `Show image ${i + 1}`} aria-pressed={i === index}
-            className="text-left">
+            aria-label={image.alt_text || `Show image ${i + 1}`} aria-pressed={i === index}>
             <img src={image.image_path} alt="" loading="lazy"
-              className={`aspect-video w-full rounded-controls border-2 bg-bg-primary object-contain ${i === index ? "border-brand-primary" : "border-transparent"}`} />
-            <span className={`mt-2 block s_font ${i === index ? "text-brand-primary" : "text-text-secondary"}`}>
-              {image.is_cover ? "Cover" : `Image ${i + 1}`}
-            </span>
+              className={image.is_cover ? styles.coverImage : styles.mainImage} />
           </button>
         ))}
       </div>
