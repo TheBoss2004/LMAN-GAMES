@@ -1,22 +1,34 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import Badge from "../bagde/bagde.jsx";
 import styles from "./GameCard.module.css";
 
 export default function GameCard({ game }) {
   const { id, title, ageRating, genre, platforms, rentPrice, stock, colors } = game;
+  const [imageSource, setImageSource] = useState(game.cardImage || game.coverImage);
+
+  // Brug coverbilledet, hvis spillets screenshot ikke findes.
+  function showCoverImage() {
+    if (imageSource !== game.coverImage) {
+      setImageSource(game.coverImage);
+    } else {
+      setImageSource(null);
+    }
+  }
 
   return (
     <article className={styles.card}>
-      {/* Vis coverbilledet, når spillet har et billede. */}
-      <div
-        className={styles.image}
-        style={{
-          backgroundColor: colors[0],
-          backgroundImage: game.coverImage
-            ? `url(${game.coverImage})`
-            : "none"
-        }}
-      >
+      {/* Vis et liggende screenshot uden at beskære billedet. */}
+      <div className={styles.image} style={{ backgroundColor: colors[0] }}>
+        {imageSource && (
+          <img
+            src={imageSource}
+            alt=""
+            className={styles.gameImage}
+            loading="lazy"
+            onError={showCoverImage}
+          />
+        )}
         <Badge stock={stock} />
       </div>
 
