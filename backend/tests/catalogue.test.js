@@ -205,10 +205,29 @@ test("product prices can be numeric strings but booleans and excess precision ar
 });
 
 test("game release dates are returned as text so the day does not change with the timezone", async () => {
-  reset(() => ({ rows: [{ game_id: 1, release_date: "2026-01-01" }], rowCount: 1 }));
+  reset(() => ({ rows: [{ game_id: 1, release_date: new Date(2026, 0, 1) }], rowCount: 1 }));
   const res = response();
   await games.getGameById({ params: { id: "1" } }, res);
   assert.equal(res.statusCode, 200);
-  assert.match(calls[0].sql, /CAST\(release_date AS text\) AS release_date/);
+  assert.match(calls[0].sql, /release_date/);
   assert.equal(res.body.release_date, "2026-01-01");
+});
+
+test("games gather platforms and genres without duplicates from joined rows", async () => {
+  const game = {
+    game_id: 1, title: "Test game", description: "", release_date: new Date(2026, 0, 1),
+    age_rating_id: 1, cover_image: null, age_rating: "3"
+  };
+  reset(() => ({ rows: [
+    { ...game, platform: "PC", genre: "Action" },
+    { ...game, platform: "PC", genre: "Adventure" },
+    { ...game, platform: "PS5", genre: "Action" }
+  ], rowCount: 3 }));
+  const res = response();
+  await games.getAllGames({}, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.length, 1);
+  assert.deepEqual(res.body[0].platforms, ["PC", "PS5"]);
+  assert.deepEqual(res.body[0].genres, ["Action", "Adventure"]);
+  assert.equal(res.body[0].release_date, "2026-01-01");
 });

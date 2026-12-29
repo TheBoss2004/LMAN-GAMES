@@ -69,10 +69,9 @@ export async function getRentalItem(itemId) {
 
 // Hent frist og aktuel pris for en forlængelse.
 export async function extendRental(itemId, extensionDays) {
-  // CAST til tekst bevarer den præcise gamle frist til sammenligningen.
   const rentalResult = await db.query(`
     SELECT rental_items.rental_item_id,
-           CAST(rental_items.due_date AS text) AS due_date,
+           rental_items.due_date,
            rental_rates.price
     FROM rental_items
     JOIN game_copies ON rental_items.copy_id = game_copies.copy_id
@@ -91,14 +90,18 @@ export async function extendRental(itemId, extensionDays) {
   const newDueDate = new Date(rental.due_date);
   newDueDate.setDate(newDueDate.getDate() + extensionDays);
 
+  // JavaScript gemmer tid med millisekunder. Tjek den gamle frist
+  // inden for samme millisekund, så en anden forlængelse ikke overskrives.
+  const oldDueDateEnd = new Date(rental.due_date.getTime() + 1);
   // Tjek også den gamle frist, så samtidige forlængelser ikke overskriver hinanden.
   const updated = await db.query(`
     UPDATE rental_items
     SET due_date = $1
-    WHERE rental_item_id = $2 AND due_date = $3 AND status = 'Active'
+    WHERE rental_item_id = $2 AND due_date >= $3 AND due_date < $4
+      AND status = 'Active'
       AND due_date >= CURRENT_TIMESTAMP
     RETURNING *
-  `, [newDueDate, itemId, rental.due_date]);
+  `, [newDueDate, itemId, rental.due_date, oldDueDateEnd]);
   if (!updated.rows[0]) {
     return undefined;
   }
