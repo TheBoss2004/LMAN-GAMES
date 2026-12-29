@@ -19,8 +19,8 @@ and makes the game copy Available. Repeated returns get 409.
 Fines are created separately by the admin, not during returns.
 Apply backend/sql/manual-fines.sql before using the Fines API.
 
-The extension and return statements each use WITH to keep their linked
-database updates together. There is no explicit transaction management.
+Extension and return use separate SQL queries. A failed later query may
+leave earlier database changes saved.
 
 ## Bruno
 
