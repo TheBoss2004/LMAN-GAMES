@@ -171,3 +171,10 @@
   border-color: #a3ef45;
   color: #111827;
 }
+
+.button:disabled {
+  color: #a9b5c7;
+  background: #242d3c;
+  border-color: #344155;
+  cursor: not-allowed;
+}

@@ -13,9 +13,10 @@ import Navbar from "./components/navbar/navbar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 
 // Andreas' del
-import { Routes, Route, Navigate } from "react-router";
+import { Routes, Route, useLocation } from "react-router";
 import MainLayout from "./layouts/MainLayout.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import GamesPage from "./pages/GamesPage.jsx";
 import GameDetailPage from "./pages/GameDetailPage.jsx";
 
 // Lun's del
@@ -49,6 +50,7 @@ import OrderHistory from "./components/Profile/OrderHistory.jsx";
 
 function App() {
   const [count, setCount] = useState(0);
+  const { pathname } = useLocation();
 
   return (
     <>
@@ -57,8 +59,7 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
 
-          {/* Indtil Games-siden findes, sendes man videre til et spil */}
-          <Route path="/games" element={<Navigate to="/games/1" replace />} />
+          <Route path="/games" element={<GamesPage />} />
           <Route path="/games/:id" element={<GameDetailPage />} />
 
           <Route
@@ -74,6 +75,8 @@ function App() {
           />
         </Route>
       </Routes>
+      {/* Behold gruppens eksempler, men vis dem ikke på spiloversigten. */}
+      {pathname !== "/games" && (<>
       <section>
         <Navbar />
       </section>
@@ -320,6 +323,7 @@ function App() {
 
       <div className="ticks"></div>
       <section id="spacer"></section>
+      </>)}
     </>
   );
 }

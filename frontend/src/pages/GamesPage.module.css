@@ -1,0 +1,148 @@
+.page {
+    text-align: left;
+    color: #f5f7fb;
+    padding-top: 16px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.header h1 {
+    font-size: 40px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: normal;
+    margin: 0 0 12px;
+    color: #f5f7fb;
+}
+
+.header p {
+    color: #a9b5c7;
+    font-size: 16px;
+}
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: #1b2230;
+    border-radius: 12px;
+}
+
+.tab, .activeTab {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab {
+    color: #a9b5c7;
+    background: transparent;
+}
+
+.activeTab {
+    background: #b7f45a;
+    color: #10141d;
+}
+
+.filters {
+    padding: 24px;
+    background: #1b2230;
+    border: 1px solid #303a4b;
+    border-radius: 12px;
+    margin-bottom: 40px;
+}
+
+.filterHeader, .collection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.filterHeader h2, .collection h2 {
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #f5f7fb;
+    margin: 0;
+}
+
+.clear {
+    background: #242d3c;
+    color: #b7f45a;
+    border: 1px solid #303a4b;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #a9b5c7;
+    font-size: 14px;
+}
+
+.fields select {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    color: #f5f7fb;
+    background: #242d3c;
+    border: 1px solid #303a4b;
+    border-radius: 8px;
+    font-size: 14px;
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.fields select:focus-visible, .tabs button:focus-visible, .clear:focus-visible {
+    outline: 2px solid #b7f45a;
+    outline-offset: 2px;
+}
+
+.collection {
+    margin-bottom: 24px;
+}
+
+.collection p {
+    color: #a9b5c7;
+    font-size: 14px;
+}
+
+@media (max-width: 1023px) {
+    .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 639px) {
+    .fields {
+        grid-template-columns: 1fr;
+    }
+
+    .header h1 {
+        font-size: 32px;
+    }
+}

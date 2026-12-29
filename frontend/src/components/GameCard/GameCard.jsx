@@ -6,6 +6,7 @@ import styles from "./GameCard.module.css";
 export default function GameCard({ game }) {
   const { id, title, ageRating, genre, platforms, rentPrice, stock, colors } = game;
   const [imageSource, setImageSource] = useState(game.coverImage);
+  const buying = game.mode === "buy";
 
   return (
     <article className={styles.card}>
@@ -42,9 +43,15 @@ export default function GameCard({ game }) {
         <div className={styles.footer}>
           <p className={styles.price}>
             {game.fromPrice && <span className={styles.from}>From </span>}
-            {rentPrice} kr. <span>/ 7 days</span>
+            {buying ? game.purchasePrice : rentPrice} kr. {!buying && <span>/ 7 days</span>}
           </p>
-          <Link to={`/games/${id}`} className={styles.button}>Rent Now</Link>
+          {stock > 0 ? (
+            <Link to={`/games/${id}`} className={styles.button}>
+              {buying ? "View game" : "Rent Now"}
+            </Link>
+          ) : (
+            <button type="button" className={styles.button} disabled>Unavailable</button>
+          )}
         </div>
       </div>
     </article>
