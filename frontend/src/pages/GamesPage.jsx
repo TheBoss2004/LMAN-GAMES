@@ -151,7 +151,7 @@ export default function GamesPage() {
                     <span className={styles.eyebrow}>THE FULL COLLECTION</span>
                     <h2>All games</h2>
                 </div>
-                {!loading && !result.error && <p aria-live="polite">{result.games.length} games found</p>}
+                {!loading && !result.error && <p aria-live="polite">{result.games.length} {result.games.length === 1 ? "game" : "games"} found</p>}
             </div>
             {loading ? <p role="status">Loading games...</p> : result.error ? (
                 <p role="alert">{result.error}</p>
