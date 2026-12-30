@@ -6,7 +6,7 @@ export default function MainLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="mx-auto w-full max-w-[1344px] flex-1 px-4 py-8 md:px-page">
+      <main className="mx-auto w-full flex-1 md:px-page">
         <Outlet />
       </main>
       <Footer />
