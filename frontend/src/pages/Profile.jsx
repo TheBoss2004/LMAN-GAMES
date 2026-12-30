@@ -5,9 +5,9 @@ import RentedGameCard from "../components/Profile/RentedGameCard.jsx";
 
 export default function Profile() {
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-5 bg-bg-primary">
       <ProfileStats />
-      <div className="flex flex-row gap-3">
+      <div className="flex flex-row justify-between">
         <RentedGameCard />
         <RentedGameCard />
         <RentedGameCard />
