@@ -12,6 +12,41 @@ export default function AddNewGame() {
           Close
         </button>
       </div>
+
+      <section className="flex flex-row">
+        <div className="flex flex-col gap-2">
+          <p className="l_title text-white">Game information</p>
+          <div className="flex flex-col gap-1">
+            <p className="m_body text-white place-self-start">Game title *</p>
+            <form
+              className="flex flex-row gap-2 w-auto ml-2 bg-controls-bg rounded-full"
+              onSubmit={(event) => event.preventDefault()}
+            >
+              <input
+                className="text-white placeholder:text-white px-5 py-2"
+                type="text"
+                id="gameTitle"
+                placeholder="Enter title"
+              />
+            </form>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <p className="m_body text-white place-self-start">Description *</p>
+            <form
+              className="flex flex-row gap-2 w-auto ml-2 bg-controls-bg rounded-full"
+              onSubmit={(event) => event.preventDefault()}
+            >
+              <input
+                className="text-white placeholder:text-white mx-15 my-10"
+                type="text"
+                id="gameDescription"
+                placeholder="Enter description"
+              />
+            </form>
+          </div>
+        </div>
+      </section>
     </section>
   );
 }
