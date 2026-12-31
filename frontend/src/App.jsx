@@ -19,6 +19,7 @@ import HomePage from "./pages/HomePage.jsx";
 import GameDetailPage from "./pages/GameDetailPage.jsx";
 
 // Lun's del
+import AddNewGame from "./pages/AddNewGame.jsx";
 import AdminPage from "./pages/Admin.jsx";
 import Profile from "./pages/Profile.jsx";
 import StyleTilePage from "./pages/StyleTilePage.jsx";
@@ -64,7 +65,7 @@ function App() {
           <Route path="/games/:id" element={<GameDetailPage />} />
 
           <Route path="/style-tile" element={<StyleTilePage />} />
-
+          <Route path="/add-new-game" element={<AddNewGame />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/profile" element={<Profile />} />
 
